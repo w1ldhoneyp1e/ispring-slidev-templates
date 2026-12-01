@@ -149,3 +149,18 @@
 .brand-people-gallery .brand-symbol-preview .brand-symbol { height: 100px; width: 90%; }
 .brand-people-gallery code { font-size: 12px !important; }
 .end-columns > div:nth-child(2):has(> .brand-media-frame) { display: flex; min-height: 230px; }
+
+/* Reusable SVG diagram vocabulary. Scope all selectors to the SVG root. */
+.brand-architecture-diagram { width:100% !important; height:100% !important; min-height:0; font-family:var(--brand-body); color:var(--brand-graphite); }
+.brand-architecture-diagram text { fill:var(--brand-graphite); }
+.brand-architecture-diagram .boundary { fill:none; stroke:var(--brand-muted); stroke-width:1.3; }
+.brand-architecture-diagram .node { fill:var(--brand-white); stroke:var(--brand-muted); stroke-width:1.2; }
+.brand-architecture-diagram .emphasis { fill:var(--brand-gray); stroke:var(--brand-orange); stroke-width:2; }
+.brand-architecture-diagram .connection { fill:none; stroke:var(--brand-muted); stroke-width:1.5; }
+.brand-architecture-diagram .arrow-fill { fill:var(--brand-muted); }
+.brand-architecture-diagram .heading { font-weight:600; font-size:19px; }
+.brand-architecture-diagram .name { font-size:18px; font-weight:600; text-anchor:middle; }
+.brand-architecture-diagram .module-name { font-size:16px; text-anchor:middle; }
+.brand-architecture-diagram .group-title { font-size:17px; font-weight:600; }
+.brand-architecture-diagram .detail { font-size:14px; text-anchor:middle; fill:var(--brand-muted); }
+.brand-architecture-diagram .detail.left { text-anchor:start; }
