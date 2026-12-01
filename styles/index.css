@@ -87,9 +87,63 @@
 .brand-metric-value { font-family: var(--brand-heading); font-size: 56px; font-weight: 500; letter-spacing: -.045em; line-height: 1.08; }
 .brand-metric-label { color: var(--brand-muted); font-size: 16px; }
 
-/* Gallery helpers used by the showcase. */
+/* Gallery helpers used by the demo. */
 .brand-symbol-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 16px; margin-top: 20px; text-align: center; }
 .brand-symbol-preview { display: flex; align-items: center; justify-content: center; height: 92px; }
 .brand-symbol-preview .brand-symbol { width: 80%; height: 76px; }
-.brand-symbol-gallery code { font-size: 14px; }
+.brand-symbol-gallery code { font-size: 12px !important; white-space: nowrap; }
 .brand-arrow-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 30px; }
+
+/* Branded ordered lists retain native ol/li semantics and start values. */
+.brand-slide ol.brand-numbered-list { list-style: none; padding: 0; margin: 12px 0; }
+.brand-numbered-list > li { position: relative; padding-left: 3.2em; margin-bottom: 10px; }
+.brand-numbered-list > li::before { content: var(--brand-list-open) counter(list-item) var(--brand-list-close); position: absolute; left: 0; color: var(--brand-orange); font-weight: 600; font-variant-numeric: tabular-nums; }
+.brand-numbered-padded > li::before { content: var(--brand-list-open) counter(list-item, decimal-leading-zero) var(--brand-list-close); }
+.brand-symbol-original { background: var(--brand-symbol-image) center / contain no-repeat; mask: none; }
+.cover-symbol > .brand-symbol-original { background-position: right center; }
+.section-symbol > .brand-symbol-original, .split-symbol > .brand-symbol-original { background-position: left bottom; }
+
+/* Shared media and flexible column compositions. */
+.brand-dark { background: var(--brand-graphite) !important; color: var(--brand-white) !important; }
+.brand-media-main, .brand-grid-main, .brand-gallery-main { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 16px; }
+.brand-media-intro-split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--brand-gap); }
+.brand-media-intro h1, .brand-grid-heading h1, .brand-gallery-heading h1 { margin-bottom: 8px; }
+.brand-media-intro p, .brand-grid-heading p { margin-bottom: 0; }
+.brand-media-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.brand-media-stage > p { display: flex; flex: 1; min-height: 0; margin: 0; }
+.brand-media-frame { position: relative; flex: 1; min-height: 0; min-width: 0; width: 100%; background: var(--brand-gray); color: var(--brand-muted); display: flex; align-items: stretch; justify-content: center; overflow: hidden; }
+.brand-media-frame > img { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
+.brand-media-label { position: absolute; bottom: 12px; left: 14px; font-size: 14px; }
+.brand-media-stage > img, .brand-media-stage > p > img { width: 100%; height: 100%; object-fit: contain; }
+.brand-flex-columns { display: grid; gap: var(--brand-gap); flex: 1; min-height: 0; }
+.brand-flex-column { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.brand-flex-column .brand-media-frame { min-height: 90px; }
+.brand-grid-with-media { flex: none; }
+.brand-column-right > .brand-media-frame { height: 100%; }
+.brand-column-right > .brand-media-frame > img { max-height: none; }
+.brand-statement { background: var(--brand-orange) !important; color: var(--brand-white) !important; }
+.brand-statement main { flex: 1; display: grid; place-items: center; text-align: center; }
+.brand-statement main h1 { font-size: 51px; margin: 0; }
+.brand-statement main mark { background: var(--brand-graphite); color: var(--brand-white); }
+.brand-statement .brand-year, .brand-statement .brand-footer { color: var(--brand-graphite); }
+.brand-bands { display: flex; flex-direction: column; }
+.brand-bands-header { padding: var(--brand-pad) var(--brand-pad) 25px; flex: none; }
+.brand-bands-header .brand-header { margin: 0; }
+.brand-bands-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.brand-band { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--brand-gap); align-items: start; padding: 24px var(--brand-pad); }
+.brand-band h1 { font-size: 32px; }
+.brand-band p { font-size: 18px; }
+.brand-band-dark { background: var(--brand-graphite); color: var(--brand-white); }
+.brand-band-orange { background: var(--brand-orange); color: var(--brand-white); padding-bottom: var(--brand-footer-space); }
+.brand-bands .brand-footer { color: var(--brand-graphite); }
+.brand-gallery-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 2.08fr; grid-template-rows: repeat(2,minmax(0,1fr)); gap: 12px; }
+.brand-gallery-cell { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.brand-gallery-large { grid-row: span 2; }
+.brand-gallery-cell > img, .brand-gallery-cell > p > img { width: 100%; height: 100%; object-fit: cover; }
+.brand-gallery-cell > p { display: flex; flex: 1; margin: 0; min-height: 0; }
+
+.brand-people-gallery { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.brand-people-gallery .brand-symbol-preview { height: 116px; }
+.brand-people-gallery .brand-symbol-preview .brand-symbol { height: 100px; width: 90%; }
+.brand-people-gallery code { font-size: 12px !important; }
+.end-columns > div:nth-child(2):has(> .brand-media-frame) { display: flex; min-height: 230px; }

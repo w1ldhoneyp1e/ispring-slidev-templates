@@ -25,10 +25,10 @@
     }
   },
   "scripts": {
-    "dev": "slidev showcase.md",
-    "showcase": "slidev showcase.md",
-    "build": "slidev build showcase.md",
-    "export": "slidev export showcase.md"
+    "dev": "slidev demo.md",
+    "build": "slidev build demo.md",
+    "export": "slidev export demo.md",
+    "demo": "slidev demo.md"
   },
   "devDependencies": {
     "@slidev/cli": "53.1.0",

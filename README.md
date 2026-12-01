@@ -1,125 +1,163 @@
-# Slidev Theme — Институт iSpring
+# Slidev — тема Института iSpring
 
-Локальная переиспользуемая тема Slidev по гайдлайну 2025 и предоставленным шаблонам. Не содержит материалов конкретного доклада. Публикация в npm не нужна.
+Готовые макеты слайдов, фирменные символы, компоненты и оформление диаграмм для презентаций на Slidev.
 
-## Разработка и демонстрация
+## Быстрый старт
 
-```sh
-npm install
-npm run dev
-# или npm run showcase
-npm run build
-```
+Понадобятся Git и Node.js 22.12 или новее.
 
-`showcase.md` — семь видов макетов, Mermaid, каталог символов и примеры настройки метаданных. Для заголовков используется установленный локально Stem, иначе Manrope. Manrope подключается средствами Slidev; файлы шрифтов не включены. Для публичного распространения проверьте разрешение на использование фирменных материалов.
+1. Создайте проект презентации (если он уже есть, перейдите в его корень):
 
-## Подключение в другой репозиторий
+   ```bash
+   mkdir my-presentation
+   cd my-presentation
+   git init
+   npm init -y
+   ```
 
-В корне презентации (URL замените фактическим):
+2. Установите Slidev и подключите тему как Git-сабмодуль:
 
-```sh
-git submodule add "$THEME_REPO_URL" theme
-```
+   ```bash
+   npm install -D @slidev/cli@53.1.0 @slidev/types@53.1.0 vue@^3.5.0
+   git submodule add https://github.com/w1ldhoneyp1e/ispring-slidev-templates.git theme
+   ```
 
-В headmatter `slides.md`:
+   Устанавливать зависимости отдельно в папке `theme/` не нужно.
 
-```md
----
-theme: ./theme
-layout: brand-cover
-symbol: forward
----
+3. Создайте в корне проекта файл `slides.md`:
 
-# Название доклада
-```
+   ```md
+   ---
+   theme: ./theme
+   layout: brand-cover
+   symbol: forward
+   author: Имя автора
+   themeConfig:
+     year: 2026
+     footerTitle: Название доклада
+     slideNumber: true
+   defaults:
+     layout: brand-default
+   ---
 
-В проекте-потребителе должны быть установлены `@slidev/cli`, `@slidev/types` (для настройки Mermaid) и `vue`, см. версии в `package.json` темы. Вложенный `npm install` в `theme/` для потребителя не нужен. Дефолты (`canvasWidth`, `aspectRatio`, шрифты, цветовая схема) находятся в `slidev.defaults` и могут быть переопределены в конкретном докладе. Локальные `layouts/`, `components/` и стили проекта не должны дублировать тему.
+   # Название доклада
 
-## Макеты
+   Подзаголовок
 
-| layout | Слоты | Назначение |
-|---|---|---|
-| brand-cover | default, footer, symbol | Графитовая обложка; `author` задаёт подпись, `symbol` — любой знак из каталога |
-| brand-default | default | Обычный белый слайд |
-| brand-split | default, right, symbol | Две колонки; `symbol` выбирает знак, `arrows: true` также поддерживается |
-| brand-diagram | default, diagram, caption | Диаграмма или изображение |
-| brand-accent | default, accent | Белая основа, оранжевая полоса |
-| brand-section | default, symbol | Графитовый разделитель; `number` задаёт номер |
-| brand-end | default, right, symbol | Заключение |
+   ---
+   layout: brand-split
+   ---
 
-```md
----
-layout: brand-split
----
+   # Две колонки
 
-# Заголовок
+   - Первый тезис
+   - Второй тезис
 
-- Первый тезис
-- Второй тезис
+   ::right::
 
-::right::
+   <BrandMetric value="42" label="Участника" />
+   ```
 
-<BrandMetric value="42" label="Пример показателя" />
-```
+4. Запустите презентацию:
 
-### Год, подпись и номер
+   ```bash
+   npx slidev slides.md
+   ```
 
-У всех семи фирменных макетов одна верхняя и нижняя строки. Настройте каждый слайд прямо во frontmatter рядом с `layout`:
+   Для сборки статического сайта: `npx slidev build slides.md`.
 
-```md
----
-layout: brand-default
-year: 2026
-footerTitle: Архитектура программного обеспечения
-slideNumber: true
----
+При клонировании проекта на другой компьютер выполните `git submodule update --init --recursive` и `npm install`.
 
-# Заголовок
-```
+## Как создавать слайды
 
-| Поле | Значение |
+Слайды разделяются строками `---`. Между двумя такими строками можно указать настройки слайда, например `layout: brand-split`. Обычный текст, заголовки, списки и таблицы оформляются Markdown.
+
+Именованные области макета заполняются через `::имя::` (например, `::right::`). Компоненты можно вставлять прямо в Markdown, импортировать их вручную не нужно.
+
+### Настройки слайда
+
+| Параметр | Значение |
 |---|---|
-| `year` | Число или строка; `false` скрывает год. По умолчанию текущий год |
-| `showYear` | `false` скрывает год независимо от значения `year` |
-| `footerTitle` | Название предмета/презентации слева внизу; `false` или пустая строка скрывают подпись |
-| `slideNumber` | `true` — автоматический номер текущего слайда; число или строка — свой номер (для ведущих нулей используйте кавычки); `false` — скрыть |
+| `layout` | Имя макета |
+| `year` | Год справа вверху; `false` скрывает |
+| `footerTitle` | Подпись слева внизу; `false` скрывает |
+| `slideNumber` | `true` — автоматический номер, `'03'` — свой, `false` — скрыть |
+| `symbol` | Имя символа или `false` для отключения (на макетах с декором) |
 
-Можно необязательно задать общие значения в первом frontmatter, в `themeConfig`. Настройки отдельного слайда имеют приоритет:
+Год, подпись и нумерацию можно задать один раз в `themeConfig`, как в примере выше. Настройки конкретного слайда имеют приоритет. Без общих настроек выводится текущий год, подпись и номер скрыты.
 
-```yaml
-themeConfig:
-  year: 2026
-  footerTitle: Название курса
-  slideNumber: true
-```
+### Макеты
 
-У `brand-section` поле `number` по-прежнему задаёт отдельный крупный номер раздела.
+| `layout` | Назначение | Дополнительные области и настройки |
+|---|---|---|
+| `brand-cover` | Обложка | `footer`, `symbol`; `author`, `symbol` |
+| `brand-default` | Обычный белый слайд | — |
+| `brand-split` | Две колонки | `right`, `symbol`; `leftWidth: 32%`, `align: start/center/end`, `symbol` |
+| `brand-section` | Разделитель | `symbol`; `number` — номер раздела, `symbol` |
+| `brand-accent` | Оранжевая полоса снизу | `accent` |
+| `brand-diagram` | Диаграмма или схема | `diagram`, `caption` |
+| `brand-media` | Широкое изображение | `lead`, `media`; `dark: true` — тёмный фон |
+| `brand-grid` | Две или три колонки | `col1`–`col3`, `media` или `media1`–`media3`; `columns: 2/3`, `align: start/center/end/stretch` |
+| `brand-statement` | Крупный тезис на оранжевом фоне | `<mark>` выделяет текст графитовым |
+| `brand-bands` | Две цветные полосы | `top-right`, `bottom-left`, `bottom-right` |
+| `brand-gallery` | Фотомозаика | `one`, `two`, `three`, `four`, `large` |
+| `brand-end` | Заключительный слайд | `right`, `symbol`; `symbol` |
 
-### Символы
+У всех макетов есть основная область для обычного Markdown. Полные примеры разметки — в [demo.md](demo.md).
 
-`BrandSymbol` можно вставить в содержимое любого слайда:
+## Компоненты
+
+**Символы** — `BrandSymbol`:
 
 ```html
 <BrandSymbol name="computer" :size="100" />
-<BrandSymbol name="heart" size="5rem" color="var(--brand-graphite)" />
+<BrandSymbol name="person-stairs" :size="150" color="original" />
 ```
 
-Доступные имена: `arrow`, `arrows`, `forward`, `canoe`, `tipi`, `bird`, `campfire`, `computer`, `guitar`, `globe`, `flag`, `target`, `heart`, `faith`, `growth`. Иконки на основе гайдлайна 2025 (стр. 31–33) приведены к одноцветному SVG. Цвет по умолчанию — фирменный оранжевый, `size` задаёт ширину, `label` задаёт доступное описание.
+`size` — ширина в пикселях или CSS-единицах, `color` — цвет (по умолчанию оранжевый), `original` сохраняет исходные цвета SVG. Все имена есть в каталоге на демонстрационных слайдах и в [assets/brand/symbols](assets/brand/symbols); двойная стрелка — `arrows`.
 
-На макетах `brand-cover`, `brand-section`, `brand-end`, `brand-split` используйте `symbol: computer` во frontmatter, `symbol: false` для отключения или слот `::symbol::` для собственного SVG/компонента. На обложке знак выводится только при явном выборе `symbol` или заполнении слота. Например, `symbol: forward` — стрелка с кольцом, `symbol: computer` — компьютер. Старое имя `cover-mark` поддерживается как псевдоним `forward`. На разделителе и заключении без настройки сохраняются двойные стрелки; на split — только при `arrows: true`.
+**Нумерованный список** — `BrandNumberedList`:
 
-`BrandHeader` и `BrandFooter` — общие служебные строки, `BrandArrows` — совместимый компонент двойной стрелки, `BrandMetric` — крупный показатель.
+```html
+<BrandNumberedList brackets="square" :start="1" padded>
+  <li>Первый пункт</li>
+  <li>Второй пункт</li>
+</BrandNumberedList>
+```
 
-## Изменение темы
+`brackets="curly"` — фигурные скобки, `padded` — ведущий ноль, `start` — начальный номер. Вместо `li` можно передать `:items="['Первый', 'Второй']"`.
 
-- `styles/index.css` — токены, типографика, сетки и оформление Markdown.
-- `layouts/` и `components/` — общая композиция и переиспользуемые элементы.
-- `setup/mermaid.ts` — глобальная конфигурация Mermaid.
-- `assets/brand/` — векторные логотипы и графика, извлечённые из предоставленных шаблонов.
-- `package.json` — значения по умолчанию Slidev.
+**Изображения и показатели:**
 
-Растровые изображения и готовые SVG конкретных презентаций не перекрашиваются автоматически от изменения темы. Для Mermaid не задавайте жёсткие цвета в конкретных диаграммах, если нужна общая палитра.
+```html
+<BrandMedia src="/images/photo.jpg" alt="Фото" fit="contain" />
+<BrandMetric value="42" label="Участника" />
+```
 
-## Проверка
+Изображения положите в `public/images/` своего проекта. `BrandMedia` заполняет выделенную область: `cover` (по умолчанию) обрезает края, `contain` сохраняет изображение целиком. Без `src` выводится плейсхолдер.
 
-Выполните `npm run build` и просмотрите `showcase.md`. Зависимости сохранены на версии Slidev 53.1.0.
+Для колонок внутри любого макета используйте `BrandColumns` с параметром `:columns="2"` или `:columns="3"` и Vue-слотами `#col1`, `#col2`, `#col3`. Пример есть в [demo.md](demo.md).
+
+## Диаграммы
+
+Mermaid автоматически использует фирменные цвета и плоский стиль без теней. Например, на слайде `brand-diagram` в области `::diagram::`:
+
+```mermaid
+flowchart LR
+    A[Запрос] --> B[Обработка] --> C[(Хранилище)]
+    classDef accent fill:#FA5D20,stroke:#24272A,color:#24272A
+    class B accent
+```
+
+Для отдельных диаграмм можно использовать `classDef`, `style` и `linkStyle`. Общие настройки находятся в [setup/mermaid.ts](setup/mermaid.ts).
+
+## Демонстрация темы
+
+Чтобы посмотреть все макеты и компоненты, в корне репозитория темы выполните:
+
+```bash
+npm install
+npm run demo
+```
+
+[demo.md](demo.md) — готовые примеры, которые можно копировать в свои презентации. Для заголовков используется Stem, если он установлен в системе, иначе Manrope. Файлы шрифтов не входят в тему. Некоторые фирменные символы воссозданы по гайдлайну; фотографии в демонстрации заменены плейсхолдерами.
