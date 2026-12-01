@@ -1,0 +1,38 @@
+{
+  "name": "slidev-theme-ispring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Переиспользуемая локальная тема Slidev в стиле Института iSpring",
+  "keywords": [
+    "slidev",
+    "slidev-theme"
+  ],
+  "engines": {
+    "node": ">=22",
+    "slidev": ">=53.1.0 <54"
+  },
+  "slidev": {
+    "colorSchema": "light",
+    "defaults": {
+      "colorSchema": "light",
+      "aspectRatio": "16/9",
+      "canvasWidth": 960,
+      "fonts": {
+        "sans": "Manrope",
+        "weights": "400,500,600,700"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "slidev showcase.md",
+    "showcase": "slidev showcase.md",
+    "build": "slidev build showcase.md",
+    "export": "slidev export showcase.md"
+  },
+  "devDependencies": {
+    "@slidev/cli": "53.1.0",
+    "@slidev/types": "53.1.0",
+    "vue": "^3.5.0"
+  }
+}
