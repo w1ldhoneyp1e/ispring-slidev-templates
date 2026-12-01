@@ -651,6 +651,162 @@ flowchart LR
 ````
 
 ---
+layout: brand-diagram
+---
+
+# Большие sequence-диаграммы
+
+::diagram::
+
+<BrandSequence :steps="[{from:1,to:4,title:'Проверка данных'},{from:5,to:7,title:'Ветвление'},{from:8,to:9,title:'Ответ клиенту'}]">
+
+```mermaid
+sequenceDiagram
+    participant C as Клиент
+    participant G as Gateway
+    participant A as Auth
+    participant I as Identity
+    participant S as Session
+    C->>G: POST /login
+    G->>A: Authenticate
+    activate A
+    A->>I: Check credentials
+    I-->>A: Valid
+    alt Credentials valid
+        A->>S: Create session
+        S-->>A: Token
+    else Rejected
+        A-->>G: Unauthorized
+    end
+    A-->>G: Result
+    deactivate A
+    G-->>C: HTTP response
+```
+
+</BrandSequence>
+
+::caption::
+
+Режим focus: используйте обычные клавиши Slidev для перехода между этапами.
+
+---
+layout: brand-diagram
+---
+
+# Автоматическое раскрытие
+
+::diagram::
+
+<BrandSequence mode="reveal" :messagesPerStep="3" :intro="false">
+
+```mermaid
+sequenceDiagram
+    participant C as Клиент
+    participant G as Gateway
+    participant A as Auth
+    participant I as Identity
+    participant S as Session
+    C->>G: POST /login
+    G->>A: Authenticate
+    activate A
+    A->>I: Check credentials
+    I-->>A: Valid
+    alt Credentials valid
+        A->>S: Create session
+        S-->>A: Token
+    else Rejected
+        A-->>G: Unauthorized
+    end
+    A-->>G: Result
+    deactivate A
+    G-->>C: HTTP response
+```
+
+</BrandSequence>
+
+::caption::
+
+Режим reveal: сообщения раскрываются группами, исходная геометрия сохраняется.
+
+---
+layout: brand-diagram
+---
+
+# Свободная навигация
+
+::diagram::
+
+<BrandSequence mode="manual">
+
+```mermaid
+sequenceDiagram
+    participant C as Клиент
+    participant G as Gateway
+    participant A as Auth
+    participant I as Identity
+    participant S as Session
+    C->>G: POST /login
+    G->>A: Authenticate
+    activate A
+    A->>I: Check credentials
+    I-->>A: Valid
+    alt Credentials valid
+        A->>S: Create session
+        S-->>A: Token
+    else Rejected
+        A-->>G: Unauthorized
+    end
+    A-->>G: Result
+    deactivate A
+    G-->>C: HTTP response
+```
+
+</BrandSequence>
+
+::caption::
+
+Приближайте колёсиком или кнопками, перемещайте диаграмму мышью. Обзор возвращает полный вид.
+
+---
+layout: brand-diagram
+---
+
+# Общая схема
+
+::diagram::
+
+<BrandSequence mode="overview" :controls="false">
+
+```mermaid
+sequenceDiagram
+    participant C as Клиент
+    participant G as Gateway
+    participant A as Auth
+    participant I as Identity
+    participant S as Session
+    C->>G: POST /login
+    G->>A: Authenticate
+    activate A
+    A->>I: Check credentials
+    I-->>A: Valid
+    alt Credentials valid
+        A->>S: Create session
+        S-->>A: Token
+    else Rejected
+        A-->>G: Unauthorized
+    end
+    A-->>G: Result
+    deactivate A
+    G-->>C: HTTP response
+```
+
+</BrandSequence>
+
+::caption::
+
+Режим overview: вся диаграмма на одном слайде без дополнительных кликов.
+
+---
 layout: brand-section
 symbol: faith
 number: '03'
