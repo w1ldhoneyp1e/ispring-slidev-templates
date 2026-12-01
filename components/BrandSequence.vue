@@ -19,6 +19,9 @@ const props = withDefaults(defineProps<{
   outro?: boolean
   stickyActors?: boolean
   controls?: boolean
+  showControls?: boolean
+  showStepTitle?: boolean
+  showStepNumber?: boolean
   duration?: number
   minimap?: boolean
   at?: number | string
@@ -26,7 +29,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   mode: 'focus', messagesPerStep: 5, overview: true,
   intro: undefined, outro: undefined, stickyActors: true,
-  controls: true, duration: 720, minimap: true, at: '+1', maxZoom: 20,
+  controls: true, showControls: true, showStepTitle: true, showStepNumber: true,
+  duration: 720, minimap: true, at: '+1', maxZoom: 20,
 })
 
 const slots = useSlots()
@@ -94,6 +98,11 @@ const stepIndex = computed(() => Math.max(0,Math.min(frames.value.length-1,($cli
 const frame = computed(() => frames.value[stepIndex.value])
 const caption = computed(() => manualView.value ? 'Свободная навигация' : error.value || planning.value.error ? 'Общая схема' : frame.value.title)
 const progress = computed(() => `${stepIndex.value+1} / ${frames.value.length}`)
+const visibleControls = computed(() => interactive.value && props.showControls)
+const visibleStepNumber = computed(() => props.showStepNumber && frames.value.length > 1)
+const visibleStatus = computed(() => props.showStepTitle || visibleStepNumber.value)
+const visibleBar = computed(() => visibleStatus.value || visibleControls.value)
+
 
 let resize: ResizeObserver | undefined
 let domObserver: MutationObserver | undefined
@@ -292,12 +301,12 @@ onUnmounted(()=>{
 
 <template>
   <div class="brand-sequence" :data-sequence-mode="mode" :data-sequence-step="stepIndex" :data-sequence-total="frames.length" :data-sequence-ready="!loading && !!adapter" :data-sequence-animating="animating">
-    <div class="brand-sequence-bar">
-      <div class="brand-sequence-status" aria-live="polite">
-        <strong>{{ caption }}</strong>
-        <span v-if="frames.length > 1">{{ progress }}</span>
+    <div v-if="visibleBar" class="brand-sequence-bar">
+      <div v-if="visibleStatus" class="brand-sequence-status" aria-live="polite">
+        <strong v-if="showStepTitle">{{ caption }}</strong>
+        <span v-if="visibleStepNumber">{{ progress }}</span>
       </div>
-      <div v-if="interactive" class="brand-sequence-controls" @click.stop @pointerdown.stop>
+      <div v-if="visibleControls" class="brand-sequence-controls" @click.stop @pointerdown.stop>
         <button type="button" title="Уменьшить" aria-label="Уменьшить" :disabled="!adapter" @click.stop="zoom(1/1.25,.5,.5,true)">−</button>
         <button type="button" title="Увеличить" aria-label="Увеличить" :disabled="!adapter" @click.stop="zoom(1.25,.5,.5,true)">+</button>
         <button type="button" title="Показать всю диаграмму" :disabled="!adapter" @click.stop="overview">Обзор</button>
@@ -332,7 +341,7 @@ onUnmounted(()=>{
 .brand-sequence-status { display:flex; align-items:center; gap:12px; min-width:0; }
 .brand-sequence-status strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .brand-sequence-status span { color:var(--brand-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.brand-sequence-controls { display:flex; gap:4px; flex:none; }
+.brand-sequence-controls { display:flex; gap:4px; flex:none; margin-left:auto; }
 .brand-sequence-controls button { border:1px solid var(--brand-line); background:var(--brand-white); color:var(--brand-graphite); padding:3px 9px; min-width:30px; font-size:12px; line-height:1.4; }
 .brand-sequence-controls button:hover:not(:disabled) { border-color:var(--brand-orange); }
 .brand-sequence-controls button:disabled { opacity:.4; }

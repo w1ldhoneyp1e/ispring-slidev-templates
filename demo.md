@@ -697,7 +697,7 @@ layout: brand-diagram
 
 ::diagram::
 
-<BrandSequence mode="reveal" :messagesPerStep="3" :intro="false">
+<BrandSequence mode="reveal" :messagesPerStep="3" :intro="false" :showControls="false" :showStepTitle="false">
 
 ```mermaid
 sequenceDiagram
@@ -726,7 +726,7 @@ sequenceDiagram
 
 ::caption::
 
-Режим reveal: сообщения раскрываются группами, исходная геометрия сохраняется.
+Режим reveal: сообщения раскрываются группами. Кнопки и название скрыты через showControls и showStepTitle; номер этапа остаётся.
 
 ---
 layout: brand-diagram
@@ -775,7 +775,7 @@ layout: brand-diagram
 
 ::diagram::
 
-<BrandSequence mode="overview" :controls="false">
+<BrandSequence mode="overview" :controls="false" :showControls="false" :showStepTitle="false" :showStepNumber="false">
 
 ```mermaid
 sequenceDiagram
@@ -804,7 +804,7 @@ sequenceDiagram
 
 ::caption::
 
-Режим overview: вся диаграмма на одном слайде без дополнительных кликов.
+Режим overview: вся диаграмма без верхней панели и дополнительных кликов. Все три параметра отображения отключены.
 
 ---
 layout: brand-section
