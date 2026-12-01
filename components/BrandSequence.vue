@@ -316,7 +316,7 @@ onUnmounted(()=>{
     <div v-if="showMap && adapter" class="brand-sequence-map" aria-hidden="true" title="Положение камеры на полной диаграмме">
       <svg :viewBox="`${adapter.full.x-4} ${adapter.full.y-4} ${adapter.full.w+8} ${adapter.full.h+8}`" preserveAspectRatio="xMidYMid meet">
         <rect :x="adapter.full.x" :y="adapter.full.y" :width="adapter.full.w" :height="adapter.full.h" fill="#f2f2f2" stroke="#a7a9ab" vector-effect="non-scaling-stroke" stroke-width=".7" />
-        <line v-for="(actor,i) in adapter.actors" :key="'actor-'+i" :x1="actor.box.x+actor.box.w/2" :x2="actor.box.x+actor.box.w/2" :y1="actor.box.y+actor.box.h" :y2="actor.end" stroke="#a7a9ab" vector-effect="non-scaling-stroke" stroke-width=".5" />
+        <line v-for="(actor,i) in adapter.actors" :key="'actor-'+i" :x1="actor.box.x+actor.box.w/2" :x2="actor.box.x+actor.box.w/2" :y1="actor.box.y+actor.box.h" :y2="Math.min(actor.end, adapter.full.y+adapter.full.h)" stroke="#a7a9ab" vector-effect="non-scaling-stroke" stroke-width=".5" />
         <line v-for="(message,i) in adapter.messages" :key="'message-'+i" :x1="message.box.x" :x2="message.box.x+message.box.w" :y1="message.box.y+message.box.h/2" :y2="message.box.y+message.box.h/2" stroke="#64686c" vector-effect="non-scaling-stroke" stroke-width=".65" />
         <rect v-if="mapBox" class="brand-sequence-map-window" :x="mapBox.x" :y="mapBox.y" :width="mapBox.w" :height="mapBox.h" fill="#fa5d20" fill-opacity=".13" stroke="#fa5d20" vector-effect="non-scaling-stroke" stroke-width="1.7" />
       </svg>
