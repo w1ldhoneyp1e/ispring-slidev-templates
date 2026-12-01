@@ -3,7 +3,7 @@ import type { SequenceBlock, SequenceFrame } from './plan'
 export interface Box { x: number; y: number; w: number; h: number }
 interface Message { box: Box; from: string; to: string }
 interface Actor { node: SVGGraphicsElement; box: Box; name: string; end: number }
-export interface Camera { view: Box; clip?: Box; sticky?: { top: number; bottom: number; at: number } }
+export interface Camera { view: Box; clip?: Box; sticky?: { top: number; bottom: number; at: number; opacity?: number } }
 const ns = 'http://www.w3.org/2000/svg'
 const bottom = (b: Box) => b.y + b.h
 const right = (b: Box) => b.x + b.w
@@ -42,6 +42,8 @@ export class SequenceSvg {
   private readonly clip: SVGClipPathElement
   private readonly clipRect: SVGRectElement
   private readonly header: SVGGElement
+  private readonly headerBackground: SVGRectElement
+  private readonly headerActors: Map<Actor, SVGGElement>
   private readonly defs: SVGDefsElement
   private readonly initialStyle: string | null
   private readonly initialWidth: string | null
@@ -107,6 +109,20 @@ export class SequenceSvg {
     this.header = element('g')
     this.header.dataset.brandSequenceHeader = ''
     this.header.setAttribute('pointer-events','none')
+    this.headerBackground = element('rect')
+    this.headerBackground.setAttribute('fill','#ffffff')
+    this.headerActors = new Map()
+    this.header.append(this.headerBackground)
+    for (const actor of this.actors) {
+      const group=element('g')
+      const clone=actor.node.cloneNode(true) as SVGGraphicsElement
+      clone.removeAttribute('id')
+      clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
+      group.append(clone)
+      this.headerActors.set(actor,group)
+      this.header.append(group)
+    }
+    this.header.style.display='none'
     // Keep original defs/style directly under the root, preserving CSS and
     // marker IDs. Restore the original child order on dispose.
     for (const node of this.originalNodes) {
@@ -191,23 +207,16 @@ export class SequenceSvg {
       this.content.setAttribute('clip-path',`url(#${this.clip.id})`)
     } else this.content.removeAttribute('clip-path')
     if (!sticky) {
-      if (this.header.childNodes.length) this.header.replaceChildren()
+      this.header.style.display='none'
     } else {
-      const bg = element('rect')
-      attrBox(bg,{x:view.x,y:sticky.top,w:view.w,h:Math.max(0,sticky.bottom-sticky.top)})
-      bg.setAttribute('fill','#ffffff')
-      const children: SVGElement[] = [bg]
-      for (const actor of this.actors) {
-        if (bottom(actor.box)>sticky.at+2||actor.end<sticky.at||right(actor.box)<view.x||actor.box.x>right(view)) continue
-        const group=element('g')
-        const clone=actor.node.cloneNode(true) as SVGGraphicsElement
-        clone.removeAttribute('id')
-        clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
-        group.setAttribute('transform',`translate(0,${sticky.bottom-7-bottom(actor.box)})`)
-        group.append(clone)
-        children.push(group)
+      this.header.style.display=''
+      this.header.setAttribute('opacity',String(sticky.opacity ?? 1))
+      attrBox(this.headerBackground,{x:view.x,y:sticky.top,w:view.w,h:Math.max(0,sticky.bottom-sticky.top)})
+      for (const [actor,group] of this.headerActors) {
+        const visible=bottom(actor.box)<=sticky.at+2&&actor.end>=sticky.at&&right(actor.box)>=view.x&&actor.box.x<=right(view)
+        group.style.display=visible?'':'none'
+        if (visible) group.setAttribute('transform',`translate(0,${sticky.bottom-7-bottom(actor.box)})`)
       }
-      this.header.replaceChildren(...children)
     }
     this.current=camera
   }
@@ -221,10 +230,52 @@ export class SequenceSvg {
   }
 }
 
-export function interpolate(a: Camera, b: Camera, t: number): Camera {
+// Interpolate the camera centre and logarithmic scale (a uniform perceived zoom).
+// For a long focus-to-focus move, pull back slightly in the middle so viewers
+// can see the intervening part of the diagram before settling on the next step.
+export function interpolate(a: Camera, b: Camera, progress: number, full: Box): Camera {
+  if (progress<=0) return a
+  if (progress>=1) return b
+  const t=progress*progress*(3-2*progress)
   const lerp=(x:number,y:number)=>x+(y-x)*t
-  const view={x:lerp(a.view.x,b.view.x),y:lerp(a.view.y,b.view.y),w:lerp(a.view.w,b.view.w),h:lerp(a.view.h,b.view.h)}
-  // Transition the camera; show the actual full diagram during motion, then
-  // apply the precise clip and pinned header at the destination.
-  return t>=1 ? b : {view}
+  const cx=(r:Box)=>r.x+r.w/2, cy=(r:Box)=>r.y+r.h/2
+  const aspect=b.view.w/b.view.h
+  const distance=Math.hypot((cx(b.view)-cx(a.view))/Math.max(a.view.w,b.view.w),(cy(b.view)-cy(a.view))/Math.max(a.view.h,b.view.h))
+  const travel=a.sticky&&b.sticky ? Math.min(1,Math.max(0,distance-.35)) : 0
+  const arc=Math.sin(Math.PI*t)**2
+  const overviewW=fit(full,aspect).w
+  const baseW=Math.exp(lerp(Math.log(a.view.w),Math.log(b.view.w)))
+  const pullback=Math.min(Math.max(0,overviewW-baseW),baseW*.38*travel)*arc
+  const w=baseW+pullback,h=w/aspect
+  const view={x:lerp(cx(a.view),cx(b.view))-w/2,y:lerp(cy(a.view),cy(b.view))-h/2,w,h}
+
+  // The reveal mode keeps a fixed overview and moves only its clip edge.
+  // Focus transitions expose nearby context during motion without abruptly
+  // removing the clip or the sticky participant labels.
+  const moves=Math.abs(a.view.x-b.view.x)+Math.abs(a.view.y-b.view.y)+Math.abs(a.view.w-b.view.w)+Math.abs(a.view.h-b.view.h)>.01
+  const whole={x:full.x-2,y:full.y-2,w:full.w+4,h:full.h+4}
+  let sticky:Camera['sticky']
+  if (a.sticky||b.sticky) {
+    const strip=(c:Camera)=>c.sticky ? (c.sticky.bottom-c.sticky.top)/c.view.h : 0
+    const height=lerp(strip(a),strip(b))*view.h
+    const opacity=lerp(a.sticky?(a.sticky.opacity??1):0,b.sticky?(b.sticky.opacity??1):0)
+    if (height>.1&&opacity>.001) {
+      const at=lerp(a.sticky?.at??a.view.y,b.sticky?.at??b.view.y)
+      sticky={top:view.y,bottom:view.y+height,at,opacity}
+    }
+  }
+  let clip:Box|undefined
+  if (a.clip||b.clip) {
+    const start=a.clip??whole,end=b.clip??whole
+    const context=moves?arc:0
+    const x=lerp(start.x,end.x)
+    const r=lerp(right(start),right(end))
+    const y=lerp(start.y,end.y)
+    const edge=lerp(bottom(start),bottom(end))
+    const blend=(x:number,y:number)=>x+(y-x)*context
+    const clipX=blend(x,whole.x), clipRight=blend(r,right(whole))
+    const clipY=blend(y,whole.y), clipBottom=blend(edge,bottom(whole))
+    clip={x:clipX,y:clipY,w:Math.max(0,clipRight-clipX),h:Math.max(0,clipBottom-clipY)}
+  }
+  return {view,clip,sticky}
 }

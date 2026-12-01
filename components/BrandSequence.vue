@@ -20,12 +20,13 @@ const props = withDefaults(defineProps<{
   stickyActors?: boolean
   controls?: boolean
   duration?: number
+  minimap?: boolean
   at?: number | string
   maxZoom?: number
 }>(), {
   mode: 'focus', messagesPerStep: 5, overview: true,
   intro: undefined, outro: undefined, stickyActors: true,
-  controls: true, duration: 280, at: '+1', maxZoom: 20,
+  controls: true, duration: 720, minimap: true, at: '+1', maxZoom: 20,
 })
 
 const slots = useSlots()
@@ -37,11 +38,21 @@ const error = ref('')
 const loading = ref(true)
 const size = ref({ width: 0, height: 0 })
 const manualView = shallowRef<Box>()
+const paintedCamera = shallowRef<Camera>()
+const animating = ref(false)
 const clickStart = ref(1)
 const registered = ref(false)
 const registrationId = `brand-sequence-${Math.random().toString(36).slice(2)}`
 const printMode = computed(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('print'))
 const interactive = computed(() => props.controls && !printMode.value && ['slide','presenter'].includes($renderContext.value))
+const showMap = computed(() => props.minimap && props.mode === 'focus' && !!adapter.value && frames.value.length>1)
+const mapBox = computed(() => {
+  const a=adapter.value, camera=paintedCamera.value
+  if(!a||!camera) return
+  const f=a.full,v=camera.view
+  const x=Math.max(f.x,v.x),y=Math.max(f.y,v.y)
+  return {x,y,w:Math.max(0,Math.min(f.x+f.w,v.x+v.w)-x),h:Math.max(0,Math.min(f.y+f.h,v.y+v.h)-y)}
+})
 const aspect = computed(() => size.value.width / Math.max(1,size.value.height) || 16/9)
 
 function extract(nodes: VNode[]): string {
@@ -110,6 +121,11 @@ function register() {
 function cancelAnimation() {
   if (animation !== undefined) cancelAnimationFrame(animation)
   animation=undefined
+  animating.value=false
+}
+function applyCamera(a: SequenceSvg,camera:Camera) {
+  a.paint(camera)
+  paintedCamera.value=camera
 }
 function targetCamera(): Camera | undefined {
   const a=adapter.value
@@ -124,18 +140,20 @@ function paint(smooth=false) {
   if (!a||!target) return
   const previous=a.painted
   const duration=Math.max(0,Math.min(1200,props.duration))
-  if (!smooth||!previous||!duration||printMode.value||$renderContext.value!=='slide'||matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    a.paint(target);return
+  if (!smooth||!previous||!duration||printMode.value||!['slide','presenter'].includes($renderContext.value)||matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyCamera(a,target);return
   }
   const distance=Math.abs(previous.view.x-target.view.x)+Math.abs(previous.view.y-target.view.y)+Math.abs(previous.view.w-target.view.w)+Math.abs(previous.view.h-target.view.h)
-  if (distance<.5) { a.paint(target);return }
+  const clipChanged=JSON.stringify(previous.clip)!==JSON.stringify(target.clip)
+  if (distance<.5&&!clipChanged) { applyCamera(a,target);return }
   const start=performance.now()
+  animating.value=true
   function tick(now:number) {
     if (disposed||adapter.value!==a) return
     const t=Math.min(1,(now-start)/duration)
-    a!.paint(interpolate(previous!,target!,1-Math.pow(1-t,3)))
+    applyCamera(a!,interpolate(previous!,target!,t,a!.full))
     if (t<1) animation=requestAnimationFrame(tick)
-    else animation=undefined
+    else { animation=undefined; animating.value=false }
   }
   animation=requestAnimationFrame(tick)
 }
@@ -210,14 +228,14 @@ function constrain(view: Box): Box {
   const y=view.h>=full.h?full.y+(full.h-view.h)/2:Math.min(full.y+full.h-view.h,Math.max(full.y,view.y))
   return {...view,x,y}
 }
-function zoom(factor:number,ax=.5,ay=.5) {
+function zoom(factor:number,ax=.5,ay=.5,smooth=false) {
   const a=adapter.value, current=manualView.value||a?.painted?.view
   if (!a||!current) return
   const max=a.overview(aspect.value).view.w
   const min=Math.min(current.w,max/Math.max(1,props.maxZoom))
   const w=Math.min(max,Math.max(min,current.w/factor)),h=w/aspect.value
   manualView.value=constrain({x:current.x+(current.w-w)*ax,y:current.y+(current.h-h)*ay,w,h})
-  paint()
+  paint(smooth)
 }
 function wheel(event:WheelEvent) {
   if (!interactive.value||!adapter.value||!viewport.value) return
@@ -273,19 +291,20 @@ onUnmounted(()=>{
 </script>
 
 <template>
-  <div class="brand-sequence" :data-sequence-mode="mode" :data-sequence-step="stepIndex" :data-sequence-total="frames.length" :data-sequence-ready="!loading && !!adapter">
+  <div class="brand-sequence" :data-sequence-mode="mode" :data-sequence-step="stepIndex" :data-sequence-total="frames.length" :data-sequence-ready="!loading && !!adapter" :data-sequence-animating="animating">
     <div class="brand-sequence-bar">
       <div class="brand-sequence-status" aria-live="polite">
         <strong>{{ caption }}</strong>
         <span v-if="frames.length > 1">{{ progress }}</span>
       </div>
       <div v-if="interactive" class="brand-sequence-controls" @click.stop @pointerdown.stop>
-        <button type="button" title="Уменьшить" aria-label="Уменьшить" :disabled="!adapter" @click.stop="zoom(1/1.25)">−</button>
-        <button type="button" title="Увеличить" aria-label="Увеличить" :disabled="!adapter" @click.stop="zoom(1.25)">+</button>
+        <button type="button" title="Уменьшить" aria-label="Уменьшить" :disabled="!adapter" @click.stop="zoom(1/1.25,.5,.5,true)">−</button>
+        <button type="button" title="Увеличить" aria-label="Увеличить" :disabled="!adapter" @click.stop="zoom(1.25,.5,.5,true)">+</button>
         <button type="button" title="Показать всю диаграмму" :disabled="!adapter" @click.stop="overview">Обзор</button>
         <button type="button" title="Вернуться к текущему этапу" :disabled="!adapter || !manualView" @click.stop="reset">Сброс</button>
       </div>
     </div>
+    <div class="brand-sequence-body">
     <div ref="viewport" class="brand-sequence-viewport" :class="{ 'brand-sequence-interactive': interactive }"
       @wheel="wheel" @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointercancel="pointerUp">
       <div ref="inputEl" class="brand-sequence-source">
@@ -293,6 +312,15 @@ onUnmounted(()=>{
         <SlotContent v-else />
       </div>
       <div v-if="loading" class="brand-sequence-loading">Загрузка диаграммы…</div>
+    </div>
+    <div v-if="showMap && adapter" class="brand-sequence-map" aria-hidden="true" title="Положение камеры на полной диаграмме">
+      <svg :viewBox="`${adapter.full.x-4} ${adapter.full.y-4} ${adapter.full.w+8} ${adapter.full.h+8}`" preserveAspectRatio="xMidYMid meet">
+        <rect :x="adapter.full.x" :y="adapter.full.y" :width="adapter.full.w" :height="adapter.full.h" fill="#f2f2f2" stroke="#a7a9ab" vector-effect="non-scaling-stroke" stroke-width=".7" />
+        <line v-for="(actor,i) in adapter.actors" :key="'actor-'+i" :x1="actor.box.x+actor.box.w/2" :x2="actor.box.x+actor.box.w/2" :y1="actor.box.y+actor.box.h" :y2="actor.end" stroke="#a7a9ab" vector-effect="non-scaling-stroke" stroke-width=".5" />
+        <line v-for="(message,i) in adapter.messages" :key="'message-'+i" :x1="message.box.x" :x2="message.box.x+message.box.w" :y1="message.box.y+message.box.h/2" :y2="message.box.y+message.box.h/2" stroke="#64686c" vector-effect="non-scaling-stroke" stroke-width=".65" />
+        <rect v-if="mapBox" class="brand-sequence-map-window" :x="mapBox.x" :y="mapBox.y" :width="mapBox.w" :height="mapBox.h" fill="#fa5d20" fill-opacity=".13" stroke="#fa5d20" vector-effect="non-scaling-stroke" stroke-width="1.7" />
+      </svg>
+    </div>
     </div>
     <div v-if="error || planning.error" class="brand-sequence-error" role="status">{{ error || planning.error }}</div>
   </div>
@@ -308,6 +336,9 @@ onUnmounted(()=>{
 .brand-sequence-controls button { border:1px solid var(--brand-line); background:var(--brand-white); color:var(--brand-graphite); padding:3px 9px; min-width:30px; font-size:12px; line-height:1.4; }
 .brand-sequence-controls button:hover:not(:disabled) { border-color:var(--brand-orange); }
 .brand-sequence-controls button:disabled { opacity:.4; }
+.brand-sequence-body { display:flex; flex:1; min-height:0; min-width:0; gap:10px; }
+.brand-sequence-map { flex:0 0 54px; min-height:0; display:flex; align-items:center; justify-content:center; }
+.brand-sequence-map svg { width:54px !important; height:100% !important; max-height:100% !important; }
 .brand-sequence-viewport { position:relative; flex:1; min-height:0; min-width:0; overflow:hidden; background:var(--brand-white); }
 .brand-sequence-interactive { cursor:grab; touch-action:none; }
 .brand-sequence-interactive:active { cursor:grabbing; }
