@@ -1,4 +1,4 @@
 <script setup lang="ts">
-import arrows from '../assets/brand/arrows.svg'
+import BrandSymbol from './BrandSymbol.vue'
 </script>
-<template><img :src="arrows" class="brand-arrows" alt="" aria-hidden="true" /></template>
+<template><BrandSymbol name="arrows" class="brand-arrows" /></template>
