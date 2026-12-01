@@ -2,36 +2,238 @@
 theme: ./
 layout: brand-cover
 symbol: forward
-year: 2026
-footerTitle: Институт iSpring · Slidev
-slideNumber: true
-author: Макеты Slidev
+author: Руководство по теме Slidev
 themeConfig:
   year: 2026
-  footerTitle: Демонстрация темы
+  footerTitle: Тема Института iSpring
   slideNumber: true
 ---
 
-# Заголовок доклада
+# Презентации в стиле iSpring
 
-Подзаголовок и контекст
+Руководство по макетам, компонентам и фирменной графике
+
+---
+layout: brand-cover
+symbol: computer
+author: Пример титульного слайда
+---
+
+# Обложка для учебного доклада
+
+`layout: brand-cover` · `symbol: computer`
+
+В заголовке — тема выступления, ниже — контекст.
+
+---
+layout: brand-cover
+symbol: false
+author: Пример обложки без графики
+---
+
+# Обложка без символа
+
+`symbol: false` убирает декоративный знак.
+
+Подпись автора задаётся через `author` или область `::footer::`.
+
+---
+layout: brand-grid
+columns: 2
+align: start
+---
+
+# Что покажет эта презентация
+
+Каждый макет здесь используется по назначению. Разметку можно скопировать из `demo.md`.
+
+::col1::
+
+## Начало работы
+
+<BrandNumberedList padded :items="['Подключение темы', 'Настройки слайдов', 'Выбор макетов']" />
+
+::col2::
+
+## Оформление
+
+<BrandNumberedList padded :start="4" :items="['Компоненты и диаграммы', 'Символы и их значения', 'Завершение презентации']" />
 
 ---
 layout: brand-default
 ---
 
-# Информационный слайд
+# Подключение темы
 
-Обычная Markdown-разметка, без ручной вёрстки.
+В корне своего Git-проекта с Node.js 22.12+ выполните:
 
-- Первый тезис
-- Второй тезис
+```bash
+npm install -D @slidev/cli@53.1.0 @slidev/types@53.1.0 vue@^3.5.0
+git submodule add https://github.com/w1ldhoneyp1e/ispring-slidev-templates.git theme
+```
 
-| Альтернатива | Компромисс |
+Создайте `slides.md` с настройкой `theme: ./theme`.
+
+```bash
+npx slidev slides.md
+npx slidev build slides.md
+```
+
+Первая команда запускает презентацию, вторая собирает статический сайт. Подробности — в README.md.
+
+---
+layout: brand-split
+align: start
+---
+
+# Первый слайд
+
+В начале `slides.md` задайте тему и общие настройки. `layout` определяет композицию слайда.
+
+- `themeConfig` — значения для всей презентации.
+- `defaults.layout` — макет следующих слайдов по умолчанию.
+- Текст после настроек пишется в Markdown.
+
+::right::
+
+```md
+---
+theme: ./theme
+layout: brand-cover
+symbol: forward
+author: Имя автора
+themeConfig:
+  year: 2026
+  footerTitle: Название доклада
+  slideNumber: true
+defaults:
+  layout: brand-default
+---
+
+# Тема доклада
+
+Подзаголовок
+```
+
+---
+layout: brand-split
+align: start
+year: 2025
+footerTitle: Пример индивидуальной подписи
+slideNumber: 'A–01'
+---
+
+# Настройки отдельного слайда
+
+Параметры между разделителями `---` переопределяют общие значения.
+
+- `year` — год справа сверху.
+- `footerTitle` — подпись слева снизу.
+- `slideNumber: true` — автоматический номер.
+- Строка или число — собственный номер.
+
+::right::
+
+```yaml
+year: 2025
+footerTitle: Пример индивидуальной подписи
+slideNumber: 'A–01'
+```
+
+Посмотрите на верхнюю и нижнюю строки этого слайда: они используют именно эти значения.
+
+---
+layout: brand-default
+year: false
+footerTitle: false
+slideNumber: false
+---
+
+# Слайд без служебных подписей
+
+Год, подпись и номер можно отключать независимо. Логотип остаётся.
+
+Компоненты BrandHeader и BrandFooter уже встроены во все макеты.
+
+```yaml
+layout: brand-default
+year: false
+footerTitle: false
+slideNumber: false
+```
+
+Для года также доступен параметр `showYear: false`.
+
+---
+layout: brand-section
+symbol: target
+number: '01'
+---
+
+# Макеты слайдов
+
+`layout: brand-section` создаёт разделитель.
+
+`number: '01'` — номер раздела, `symbol: target` — знак.
+
+---
+layout: brand-default
+---
+
+# Основной информационный слайд
+
+`layout: brand-default` — универсальный макет для объяснений, тезисов и определений.
+
+## Как оформить содержание
+
+- Заголовки задаются через `#`, `##`, `###`.
+- Обычные списки через `-` получают фирменные стрелки.
+- **Полужирное начертание** выделяет важное.
+- <mark>Маркер</mark> акцентирует ключевое слово или короткую фразу.
+
+По гайдлайну не следует выделять маркером весь заголовок.
+
+---
+layout: brand-default
+---
+
+# Таблица
+
+На `brand-default` можно сравнить варианты по единым критериям.
+
+| Макет | Когда использовать |
 |---|---|
-| Модульный монолит | Простота эксплуатации |
-| Микросервисы | Независимое масштабирование |
+| brand-split | Два взаимосвязанных блока |
+| brand-grid | Равноправные колонки |
+| brand-media | Фото или схема на большей части слайда |
 
+```md
+| Макет | Когда использовать |
+|---|---|
+| brand-split | Два взаимосвязанных блока |
+```
+
+---
+layout: brand-split
+symbol: computer
+align: start
+---
+
+# Две колонки
+
+`layout: brand-split`
+
+Размещайте слева пояснение, а справа — связанный пример, код или показатель.
+
+- `leftWidth` задаёт ширину левой части.
+- `align: start/center/end` выравнивает правую часть.
+- `symbol` добавляет знак снизу слева.
+
+::right::
+
+## Разметка слайда
+
+```md
 ---
 layout: brand-split
 symbol: computer
@@ -39,24 +241,170 @@ symbol: computer
 
 # Две колонки
 
-## Задача исследования
-
-Проверить, насколько удобно пользователям работать с новой версией приложения.
-
-- Изучить основные сценарии работы.
-- Найти затруднения в интерфейсе.
-- Определить приоритеты улучшений.
+Текст слева.
 
 ::right::
 
-## Результаты пилота
+Текст справа.
+```
 
-<BrandMetric value="42" label="Участника тестирования" />
+---
+layout: brand-grid
+columns: 2
+align: end
+---
 
-Собраны отзывы и наблюдения по ключевым сценариям.
+# Цель и план доклада
 
-- Выделены повторяющиеся проблемы.
-- Подготовлен план следующих итераций.
+`layout: brand-grid` · `columns: 2` · `align: end`
+
+Сравнивайте равноправные идеи или разместите цели и план в двух колонках.
+
+::col1::
+
+## Цель
+
+Научиться выбирать подходящий макет по характеру материала.
+
+- Использовать понятные заголовки.
+- Выстраивать логичную последовательность.
+
+::col2::
+
+## План
+
+<BrandNumberedList brackets="curly" padded :items="['Выбрать композицию', 'Заполнить область col1', 'Заполнить область col2']" />
+
+---
+layout: brand-media
+dark: true
+---
+
+# Медиа на тёмном фоне
+
+::lead::
+
+`layout: brand-media` · `dark: true`
+
+Текст справа — `::lead::`, основное изображение — `::media::`.
+
+::media::
+
+<BrandMedia label="Широкое фото / иллюстрация — область media" />
+
+---
+layout: brand-media
+---
+
+# Медиа на светлом фоне
+
+`layout: brand-media` — одна крупная иллюстрация с подписью или заголовком.
+
+::media::
+
+<BrandMedia label="::media:: — фото, схема или скриншот" />
+
+---
+layout: brand-split
+leftWidth: 32%
+align: start
+---
+
+# Текст и фото
+
+`layout: brand-split` · `leftWidth: 32%`
+
+Слева — краткая подпись, этапы или список. Справа — изображение.
+
+<BrandNumberedList padded :items="['Выберите макет', 'Задайте ширину', 'Добавьте фото']" />
+
+::right::
+
+<BrandMedia label="::right:: — изображение через BrandMedia" />
+
+---
+layout: brand-grid
+columns: 3
+---
+
+# Три колонки и общее фото
+
+`layout: brand-grid` · `columns: 3`
+
+::col1::
+
+**`::col1::`**
+
+Контекст и исходная задача.
+
+::col2::
+
+**`::col2::`**
+
+Ход работы и решение.
+
+::col3::
+
+**`::col3::`**
+
+Итог и выводы.
+
+::media::
+
+<BrandMedia label="::media:: — одно изображение под всеми колонками" />
+
+---
+layout: brand-grid
+columns: 2
+---
+
+# Два изображения
+
+`layout: brand-grid` · `columns: 2`
+
+::col1::
+
+**`::col1::`** — описание первого примера.
+
+::col2::
+
+**`::col2::`** — описание второго примера.
+
+::media1::
+
+<BrandMedia label="::media1:: — первое изображение" />
+
+::media2::
+
+<BrandMedia label="::media2:: — второе изображение" />
+
+---
+layout: brand-gallery
+---
+
+# Фотомозаика
+
+`layout: brand-gallery` — подборка снимков мероприятия, проекта или портфолио.
+
+::one::
+
+<BrandMedia label="::one::" />
+
+::two::
+
+<BrandMedia label="::two::" />
+
+::three::
+
+<BrandMedia label="::three::" />
+
+::four::
+
+<BrandMedia label="::four::" />
+
+::large::
+
+<BrandMedia label="::large:: — основное фото" />
 
 ---
 layout: brand-accent
@@ -64,18 +412,170 @@ layout: brand-accent
 
 # Смысловой акцент
 
-- Основной тезис
-- Подтверждающий аргумент
+`layout: brand-accent`
+
+Используйте для определения, доказательства или объяснения, которое заканчивается главным выводом.
+
+- Основной материал остаётся на белом фоне.
+- Оранжевая полоса отделяет итог от аргументов.
+- Содержание полосы задаётся через `::accent::`.
 
 ::accent::
 
-**Главная мысль** в контрастной полосе.
+**Вывод:** выделяйте одну главную мысль слайда.
+
+---
+layout: brand-bands
+---
+
+# Сравнить два тезиса
+
+::top-right::
+
+`layout: brand-bands`
+
+Верхняя полоса — основной текст и область `::top-right::`. Подходит для двух подходов или противопоставления.
+
+::bottom-left::
+
+# Сделать вывод
+
+::bottom-right::
+
+Нижняя полоса — области `::bottom-left::` и `::bottom-right::`. Здесь можно показать альтернативу или итог сравнения.
+
+---
+layout: brand-statement
+---
+
+# Выделите <mark>главную мысль</mark>
+
+`layout: brand-statement` · `<mark>…</mark>`
+
+Одна сильная фраза на оранжевом фоне.
+
+---
+layout: brand-section
+symbol: computer
+number: '02'
+---
+
+# Компоненты и диаграммы
+
+Готовые элементы можно вставлять в Markdown без импорта.
+
+---
+layout: brand-split
+align: start
+---
+
+# Нумерованные списки
+
+`BrandNumberedList` — шаги, порядок действий или план.
+
+<BrandNumberedList :items="['Собрать требования', 'Выбрать архитектуру', 'Проверить решение']" />
+
+<BrandNumberedList brackets="curly" :start="4" padded>
+  <li>Обсудить результат</li>
+  <li>Запланировать итерацию</li>
+</BrandNumberedList>
+
+::right::
+
+```html
+<BrandNumberedList
+  :items="['Первый', 'Второй']" />
+
+<BrandNumberedList
+  brackets="curly" :start="4" padded>
+  <li>Следующий этап</li>
+</BrandNumberedList>
+```
+
+`brackets` — square/curly; `start` — первый номер; `padded` — ведущий ноль.
+
+---
+layout: brand-split
+align: start
+---
+
+# Показатели
+
+`BrandMetric` выделяет важное число и поясняет его смысл. Используйте для результатов, статистики и сравнения.
+
+<BrandMetric value="42" label="Участника тестирования" />
+
+<BrandMetric value="3" label="Сценария проверки" />
+
+::right::
+
+```html
+<BrandMetric
+  value="42"
+  label="Участника тестирования" />
+```
+
+`value` — число или строка.
+
+`label` — единица измерения или подпись.
+
+Числа здесь условные, для демонстрации компонента.
+
+---
+layout: brand-accent
+---
+
+# Колонки внутри макета
+
+`BrandColumns` позволяет добавить 2 или 3 колонки в любом макете, например здесь, в `brand-accent`.
+
+<BrandColumns :columns="2">
+  <template #col1>
+    <h2>Левая колонка</h2>
+    <p>Содержимое передаётся через Vue-слот <code>#col1</code>.</p>
+  </template>
+  <template #col2>
+    <h2>Правая колонка</h2>
+    <p>Для трёх колонок задайте <code>:columns="3"</code> и добавьте <code>#col3</code>.</p>
+  </template>
+</BrandColumns>
+
+::accent::
+
+Компонент удобен, когда менять весь макет слайда не требуется.
+
+---
+layout: brand-split
+align: start
+---
+
+# Изображения
+
+`BrandMedia` заполняет область макета.
+
+```html
+<BrandMedia
+  src="/images/photo.jpg"
+  alt="Фото проекта"
+  fit="contain" />
+```
+
+- Файлы положите в `public/images/`.
+- `fit="cover"` — заполнить область с обрезкой.
+- `fit="contain"` — показать целиком.
+- Без `src` — плейсхолдер.
+
+::right::
+
+<BrandMedia label="Пример плейсхолдера BrandMedia" />
 
 ---
 layout: brand-diagram
 ---
 
-# Диаграмма
+# Блок-схемы Mermaid
+
+`layout: brand-diagram` — схема в `::diagram::`, пояснение в `::caption::`.
 
 ::diagram::
 
@@ -89,387 +589,15 @@ flowchart LR
 
 ::caption::
 
-Mermaid использует общую палитру темы; класс accent выделяет ключевой узел.
-
----
-layout: brand-section
-symbol: target
-number: '01'
----
-
-# Новый раздел
-
----
-layout: brand-default
-year: 2026
-footerTitle: Каталог компонентов
-slideNumber: true
----
-
-# Фирменные символы
-
-<div class="brand-symbol-gallery">
-  <div v-for="name in ['canoe', 'tipi', 'bird', 'campfire', 'computer', 'guitar', 'globe', 'flag', 'target', 'heart', 'faith', 'growth']" :key="name">
-    <div class="brand-symbol-preview"><BrandSymbol :name="name" /></div>
-    <code>{{ name }}</code>
-  </div>
-</div>
-
----
-layout: brand-default
-year: 2025
-footerTitle: Настройки конкретного слайда
-slideNumber: 'A–01'
----
-
-# Стрелки и варианты оформления
-
-<div class="brand-symbol-gallery brand-arrow-gallery">
-  <div v-for="name in ['arrow', 'arrows', 'forward']" :key="name">
-    <div class="brand-symbol-preview"><BrandSymbol :name="name" /></div>
-    <code>{{ name }}</code>
-  </div>
-  <div>
-    <div class="brand-symbol-preview"><BrandSymbol name="heart" color="var(--brand-graphite)" /></div>
-    <code>color</code>
-  </div>
-</div>
-
-<BrandSymbol name="flag" :size="28" /> Компонент можно разместить прямо в тексте.
-
----
-layout: brand-cover
-symbol: computer
-author: Пример альтернативного оформления
----
-
-# Обложка с другим символом
-
-Любой знак из каталога можно выбрать в настройках слайда.
-
----
-layout: brand-default
-year: false
-footerTitle: false
-slideNumber: false
----
-
-# Слайд без служебных подписей
-
-Год, нижняя подпись и номер отключены в настройках этого слайда.
-
----
-layout: brand-default
----
-
-# Нумерованные списки
-
-<BrandColumns>
-  <template #col1>
-    <h2>Квадратные скобки</h2>
-    <BrandNumberedList :items="['Собрать требования', 'Выбрать архитектуру', 'Проверить решение']" />
-  </template>
-  <template #col2>
-    <h2>Фигурные скобки</h2>
-    <BrandNumberedList brackets="curly" :start="4" padded>
-      <li><strong>Прототип</strong> — проверить сценарии</li>
-      <li>Обсудить результаты</li>
-      <li>Запланировать итерацию</li>
-    </BrandNumberedList>
-  </template>
-</BrandColumns>
-
----
-layout: brand-default
-footerTitle: Каталог · стрелки из гайдлайна
----
-
-# Направленные стрелки
-
-<div class="brand-symbol-gallery">
-  <div v-for="name in ['rays-right', 'rays-stairs', 'rays-double', 'arrow-right', 'arrow-stairs', 'arrow-double', 'rays-ring', 'rays-arch', 'rays-brackets', 'arrow-ring', 'arrow-arch', 'arrow-brackets']" :key="name">
-    <div class="brand-symbol-preview"><BrandSymbol :name="name" /></div>
-    <code>{{ name }}</code>
-  </div>
-</div>
-
----
-layout: brand-default
-footerTitle: Каталог · иллюстрации из гайдлайна
----
-
-# Иллюстрации с человечками
-
-<div class="brand-symbol-gallery brand-people-gallery">
-  <div v-for="name in ['person-canoe', 'person-goal', 'person-camp', 'person-progress', 'person-stairs', 'person-heart']" :key="name">
-    <div class="brand-symbol-preview"><BrandSymbol :name="name" color="original" /></div>
-    <code>{{ name }}</code>
-  </div>
-</div>
-
----
-layout: brand-media
-dark: true
----
-
-# Заголовок в 1–2 строки
-
-::lead::
-
-Короткое описание исследования, проекта или ключевой идеи. Изображение занимает основную часть слайда.
-
-::media::
-
-<BrandMedia label="Широкое фото / иллюстрация" />
-
----
-layout: brand-split
-symbol: rays-right
-align: start
----
-
-# Текст и фотография
-
-Кратко представьте проект, команду или спикера. В левой колонке помещается описание, в правой — фотография или иллюстрация.
-
-::right::
-
-<BrandMedia label="Фото спикера / проекта" />
-
----
-layout: brand-split
-leftWidth: 32%
-align: start
----
-
-# Три этапа
-
-<BrandNumberedList padded :items="['Определить задачу и ограничения', 'Разработать прототип решения', 'Проверить гипотезу на практике']" />
-
-::right::
-
-<BrandMedia label="Фото / визуальный материал" />
-
----
-layout: brand-grid
-columns: 3
----
-
-::col1::
-
-<BrandNumberedList padded :start="4" :items="['Исследование контекста и потребностей']" />
-
-::col2::
-
-<BrandNumberedList padded :start="5" :items="['Проектирование нового решения']" />
-
-::col3::
-
-<BrandNumberedList padded :start="6" :items="['Оценка качества результата']" />
-
-::media::
-
-<BrandMedia label="Общее изображение" />
-
----
-layout: brand-grid
-columns: 2
----
-
-::col1::
-
-<BrandNumberedList padded :items="['Лекции и семинары дают фундаментальные знания и инженерную базу.']" />
-
-::col2::
-
-<BrandNumberedList padded :start="2" :items="['Практические проекты помогают применять полученные знания.']" />
-
-::media1::
-
-<BrandMedia label="Фото учебного процесса" />
-
-::media2::
-
-<BrandMedia label="Фото командной работы" />
-
----
-layout: brand-media
----
-
-# Заголовок и широкое изображение
-
-::media::
-
-<BrandMedia label="Фото / схема / скриншот" />
-
----
-layout: brand-statement
----
-
-# <mark>Главная идея</mark><br>в 1–3 строки
-
----
-layout: brand-split
-leftWidth: 28%
-align: start
----
-
-# Ключевые пункты
-
-- Исследование
-- Проектирование
-- Реализация
-- Проверка
-- Внедрение
-- Сопровождение
-
-::right::
-
-<BrandMedia label="Изображение справа" />
-
----
-layout: brand-bands
----
-
-# Первый тезис
-
-::top-right::
-
-На графитовом фоне можно разместить развёрнутое описание, определение или аргумент, связанный с заголовком слева.
-
-::bottom-left::
-
-# Второй тезис
-
-::bottom-right::
-
-Оранжевая полоса подходит для альтернативного подхода, вывода или сравнения с первым тезисом.
-
----
-layout: brand-gallery
----
-
-::one::
-
-<BrandMedia label="Фото 1" />
-
-::two::
-
-<BrandMedia label="Фото 2" />
-
-::three::
-
-<BrandMedia label="Фото 3" />
-
-::four::
-
-<BrandMedia label="Фото 4" />
-
-::large::
-
-<BrandMedia label="Основное фото" />
-
----
-layout: brand-grid
-columns: 2
-align: end
----
-
-# Сравнение подходов
-
-::col1::
-
-## Первый подход
-
-- Низкий порог входа.
-- Простота эксплуатации.
-- Единая точка ответственности.
-
-::col2::
-
-## Второй подход
-
-- Независимое масштабирование.
-- Изоляция компонентов.
-- Дополнительная инфраструктура.
-
----
-layout: brand-default
----
-
-# Развёрнутый текст
-
-Подходит для определения, объяснения сложного понятия и последовательного раскрытия аргумента.
-
-**Контекст.** Перед выбором решения необходимо выяснить требования и ограничения системы. Стоимость реализации зависит от масштаба, ресурсов команды и особенностей эксплуатации.
-
-**Решение.** Сравнение нескольких вариантов позволяет выбрать наиболее подходящий способ реализации. Критерии оценки следует сформулировать заранее.
-
-**Результат.** Обоснованное решение фиксируется вместе с ограничениями и условиями, при которых его необходимо пересмотреть.
-
----
-layout: brand-grid
-columns: 2
-align: end
----
-
-# Цель и план доклада
-
-Показать, как требования определяют архитектурные решения и их компромиссы.
-
-::col1::
-
-## Основные тезисы
-
-- Архитектура зависит от требований.
-- Решения требуют проверки.
-- Компромиссы нужно фиксировать.
-
-::col2::
-
-<BrandNumberedList brackets="curly" padded :items="['Контекст задачи', 'Критерии выбора', 'Варианты архитектуры', 'Сравнение и выводы']" />
-
----
-layout: brand-accent
----
-
-# Определения
-
-**Архитектурное решение** — выбор способа организации системы с учётом требований и ограничений.
-
-<BrandColumns>
-  <template #col1>
-    <h2>Требование</h2>
-    <p>Условие, которое должна выполнять система.</p>
-  </template>
-  <template #col2>
-    <h2>Компромисс</h2>
-    <p>Баланс между конкурирующими характеристиками.</p>
-  </template>
-</BrandColumns>
-
-::accent::
-
-**Вывод:** решения следует оценивать в контексте требований.
-
----
-layout: brand-default
----
-
-# Таблица характеристик
-
-| Характеристика | Описание |
-|---|---|
-| Назначение | Выполняет конкретную бизнес-функцию |
-| Интерфейс | Публичный контракт взаимодействия |
-| Ограничения | Доступные ресурсы и требования к задержкам |
-| Проверка | Интеграционные тесты и наблюдаемость |
+Оформление применяется автоматически; `classDef` и `class` выделяют отдельные узлы.
 
 ---
 layout: brand-diagram
 ---
 
-# Диаграмма последовательности
+# Диаграммы последовательности
+
+Mermaid поддерживает разные виды диаграмм. Для обмена сообщениями используйте `sequenceDiagram`.
 
 ::diagram::
 
@@ -486,16 +614,236 @@ sequenceDiagram
 
 ::caption::
 
-Единое оформление участников, сообщений и линий связи.
+Общие цвета и типографика настроены в setup/mermaid.ts. Можно переопределять их командами Mermaid.
+
+---
+layout: brand-split
+align: start
+---
+
+# Как написать диаграмму
+
+В области `::diagram::` используйте блок кода Mermaid. Подпись можно добавить через `::caption::`.
+
+- `flowchart LR` — направление слева направо.
+- `classDef` — оформление группы узлов.
+- `style` и `linkStyle` — отдельные узлы и связи.
+
+::right::
+
+````md
+---
+layout: brand-diagram
+---
+
+# Обработка запроса
+
+::diagram::
+
+```mermaid
+flowchart LR
+  A[Запрос] --> B[Ответ]
+```
+
+::caption::
+
+Пояснение к схеме.
+````
+
+---
+layout: brand-section
+symbol: faith
+number: '03'
+---
+
+# Фирменная графика
+
+Стрелки, тематические знаки и иллюстрации по гайдлайну 2025.
+
+---
+layout: brand-split
+align: start
+symbol: forward
+---
+
+# Как использовать символы
+
+`BrandSymbol` — графический элемент в любой части слайда.
+
+```html
+<BrandSymbol name="heart" :size="80" />
+<BrandSymbol name="heart" color="#24272A" />
+<BrandSymbol name="person-stairs" color="original" />
+```
+
+`name` — имя из каталога; `size` — ширина; `color` — цвет.
+
+::right::
+
+<div style="display:flex;align-items:center;gap:32px;margin:12px 0 22px">
+  <BrandSymbol name="heart" :size="80" />
+  <BrandSymbol name="heart" :size="80" color="#24272A" />
+  <BrandSymbol name="person-stairs" :size="110" color="original" />
+</div>
+
+На обложке, разделителе, двухколоночном и заключительном слайде можно задать `symbol: heart` в настройках.
+
+`::symbol::` — свой компонент или SVG. `symbol: false` — отключить декор.
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 28–29
+---
+
+# Стрелки: направление и акцент
+
+Стрелки создают вектор движения и усиливают внимание к главному. Используйте их рядом с текстом, фото или на обложке.
+
+<div class="brand-symbol-gallery" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:18px">
+  <div v-for="item in [['arrow','Диагональное направление'],['arrows','Двойная стрелка'],['forward','Движение вперёд']]" :key="item[0]">
+    <div class="brand-symbol-preview" style="height:100px"><BrandSymbol :name="item[0]"  /></div>
+    <code>{{ item[0] }}</code>
+    <div style="font-size:15px;line-height:1.3;margin-top:7px">{{ item[1] }}</div>
+  </div>
+</div>
+
+По гайдлайну: фирменные цвета, без скруглений.
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 28
+---
+
+# Каталог направленных стрелок
+
+Формы с лучами и без них. Имена используются в `symbol` или `BrandSymbol`.
+
+<div class="brand-symbol-gallery" style="gap:10px 12px;margin-top:10px">
+  <div v-for="name in ['rays-right','rays-stairs','rays-double','rays-ring','rays-arch','rays-brackets','arrow-right','arrow-stairs','arrow-double','arrow-ring','arrow-arch','arrow-brackets']" :key="name">
+    <div class="brand-symbol-preview" style="height:86px"><BrandSymbol :name="name" /></div>
+    <code>{{ name }}</code>
+  </div>
+</div>
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 31
+---
+
+# Иконки: образы
+
+Гайдлайн называет эти четыре образа без фиксированной расшифровки. Выбирайте их по контексту.
+
+<div class="brand-symbol-gallery" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;margin-top:18px">
+  <div v-for="item in [['canoe','Каноэ'],['tipi','Типи'],['bird','Птица'],['campfire','Костёр']]" :key="item[0]">
+    <div class="brand-symbol-preview" style="height:100px"><BrandSymbol :name="item[0]"  /></div>
+    <code>{{ item[0] }}</code>
+    <div style="font-size:15px;line-height:1.3;margin-top:7px">{{ item[1] }}</div>
+  </div>
+</div>
+
+Например, каноэ может сопровождать рассказ о совместной работе, костёр — о встрече сообщества. Это примеры использования, а не предписанные значения.
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 32–33
+---
+
+# Иконки: направления и события
+
+Значения по гайдлайну — под каждым символом.
+
+<div class="brand-symbol-gallery" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;margin-top:18px">
+  <div v-for="item in [['computer','Обучение · ПС'],['guitar','Культурные мероприятия'],['globe','Глобальность · ИО'],['flag','Победа, достижение цели · ПБ']]" :key="item[0]">
+    <div class="brand-symbol-preview" style="height:100px"><BrandSymbol :name="item[0]"  /></div>
+    <code>{{ item[0] }}</code>
+    <div style="font-size:15px;line-height:1.3;margin-top:7px">{{ item[1] }}</div>
+  </div>
+</div>
+
+Компьютер подходит для учебных материалов, гитара — для событий, глобус — для международного контекста, флаг — для достижений.
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 33
+---
+
+# Иконки: ценности
+
+Значения по гайдлайну — под каждым символом.
+
+<div class="brand-symbol-gallery" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;margin-top:18px">
+  <div v-for="item in [['target','Целеустремлённость'],['heart','Отзывчивость · МК'],['faith','Вера'],['growth','Рост']]" :key="item[0]">
+    <div class="brand-symbol-preview" style="height:100px"><BrandSymbol :name="item[0]"  /></div>
+    <code>{{ item[0] }}</code>
+    <div style="font-size:15px;line-height:1.3;margin-top:7px">{{ item[1] }}</div>
+  </div>
+</div>
+
+Используйте знак рядом с соответствующей мыслью: цели проекта, поддержка людей, убеждения или развитие.
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 34
+---
+
+# Иллюстрации с персонажами
+
+Персонаж может представлять студента, абитуриента, родителя или преподавателя. Подписи ниже — предлагаемые сюжеты, а не фиксированные значения.
+
+<div class="brand-symbol-gallery brand-people-gallery" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:4px">
+  <div v-for="item in [['person-canoe','Командное действие'],['person-goal','Движение к цели'],['person-camp','Сообщество'],['person-progress','Развитие'],['person-stairs','Последовательные шаги'],['person-heart','Поддержка']]" :key="item[0]">
+    <div class="brand-symbol-preview" style="height:82px"><BrandSymbol :name="item[0]" color="original" style="height:76px" /></div>
+    <code>{{ item[0] }}</code>
+    <div style="font-size:14px;line-height:1.2">{{ item[1] }}</div>
+  </div>
+</div>
+
+---
+layout: brand-default
+footerTitle: Гайдлайн 2025 · стр. 16, 21–25, 31
+---
+
+# Цвет и типографика
+
+<div style="display:flex;gap:16px;margin:10px 0 24px">
+  <div v-for="item in [['#FA5D20','Оранжевый'],['#24272A','Графитовый'],['#F2F2F2','Серый'],['#FFFFFF','Белый']]" :key="item[0]" style="flex:1">
+    <div :style="{background:item[0],height:'55px',border:'1px solid #d6d6d6'}"></div>
+    <div style="font-size:15px;margin-top:7px">{{ item[1] }} · {{ item[0] }}</div>
+  </div>
+</div>
+
+Stem Medium — для заголовков; Manrope Regular — для основного текста. В теме при отсутствии Stem используется Manrope.
+
+- На светлом и графитовом фоне маркер оранжевый; на оранжевом — графитовый (для заголовков).
+- Иконки можно окрашивать в фирменные цвета. `color="original"` сохраняет цвета SVG; отдельная настройка лучей пока не предусмотрена.
+
+---
+layout: brand-default
+---
+
+# Перед выступлением
+
+<BrandNumberedList padded :items="['Выберите обложку и задайте общие настройки.', 'Разделите материал на главы через brand-section.', 'Подберите макеты по характеру содержания.', 'Используйте символы осмысленно и проверьте читаемость.', 'Завершите доклад выводом и контактами.']" />
+
+```bash
+npx slidev slides.md
+npx slidev build slides.md
+```
+
+Все примеры доступны в `demo.md`; краткая инструкция подключения — в `README.md`.
 
 ---
 layout: brand-end
 symbol: heart
 ---
 
-# Вопросы?
+# Спасибо!
+
+`layout: brand-end`
+
+Заключительный слайд: вывод, вопросы или контакты.
 
 ::right::
 
-<BrandMedia label="Контакты / QR-код" />
-
+<BrandMedia label="::right:: — контакты / QR-код" />

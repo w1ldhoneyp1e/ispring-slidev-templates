@@ -25,6 +25,8 @@
 .brand-slide h3 { font-size: 20px; margin-bottom: 8px; }
 .brand-slide p { margin: 0 0 13px; }
 .brand-slide strong { font-weight: 700; }
+/* Inline code uses Slidev’s light code background, including on dark layouts. */
+.brand-slide :not(pre) > code { color: var(--brand-graphite); }
 .brand-slide a { color: inherit; text-decoration-color: var(--brand-orange); }
 .brand-slide mark { background: var(--brand-orange); color: var(--brand-graphite); padding: 0 .16em; }
 .brand-slide ul { margin: 14px 0; padding: 0; list-style: none; }
