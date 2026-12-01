@@ -2,7 +2,7 @@ import type { SequenceBlock, SequenceFrame } from './plan'
 
 export interface Box { x: number; y: number; w: number; h: number }
 interface Message { box: Box; from: string; to: string }
-interface Actor { node: SVGGraphicsElement; box: Box; name: string; end: number }
+interface Actor { node: SVGGraphicsElement; box: Box; name: string; end: number; visibility: string | null }
 export interface Camera { view: Box; clip?: Box; sticky?: { top: number; bottom: number; at: number; opacity?: number } }
 const ns = 'http://www.w3.org/2000/svg'
 const bottom = (b: Box) => b.y + b.h
@@ -94,7 +94,7 @@ export class SequenceSvg {
       const name = node.getAttribute('data-id') || node.getAttribute('name') || ''
       const line = life.find(l => (l.getAttribute('data-id') || l.getAttribute('name')) === name)
       const end = Number(line?.getAttribute('y2') ?? bottom(this.full))
-      return [{node,box:b,name,end}]
+      return [{node,box:b,name,end,visibility:node.getAttribute('visibility')}]
     })
     this.blockBounds = [...svg.querySelectorAll('.loopLine')].map(n=>n.parentElement).filter((n,i,a)=>n&&a.indexOf(n)===i).flatMap(n=>{const b=bounds(n!);return b&&b.h>0&&b.w>0?[b]:[]})
     this.noteBounds = [...svg.querySelectorAll('[data-et="note"]')].flatMap(n=>{const b=bounds(n);return b?[b]:[]})
@@ -173,8 +173,11 @@ export class SequenceSvg {
     }
     top=Math.max(this.full.y,top);end=Math.min(bottom(this.full),end)
     if (frame.kind === 'focus' && stickyActors) {
-      const initial=this.actors.filter(a=>a.box.y<=top+2&&bottom(a.box)<=region.y)
-      if(initial.length) top=Math.max(top,...initial.map(a=>bottom(a.box)+2))
+      // A tall actor (e.g. a stick figure) may overlap the first message's
+      // text bounds. Pin it by its start, not by its bottom, and never move
+      // the content clip through the selected message to make room for it.
+      const initial=this.actors.filter(a=>a.box.y<=top+2&&a.end>=top)
+      if(initial.length) top=Math.max(top,Math.min(region.y-4,Math.max(...initial.map(a=>bottom(a.box)+2))))
     }
     if (frame.kind === 'reveal') {
       return {view:this.overview(aspect).view,clip:{x:this.full.x-2,y:this.full.y-2,w:this.full.w+4,h:end-this.full.y+2}}
@@ -185,7 +188,7 @@ export class SequenceSvg {
     // fits at a readable scale; otherwise focus on the participating lanes.
     const fullWidthReadable = width / this.full.w >= .78
     const span = fullWidthReadable ? {x:this.full.x,w:this.full.w} : {x:Math.max(this.full.x,region.x-20),w:Math.min(right(this.full),right(region)+20)-Math.max(this.full.x,region.x-20)}
-    const active = this.actors.filter(a=>bottom(a.box)<=top+2&&a.end>=top)
+    const active = this.actors.filter(a=>a.box.y<=top+2&&a.end>=top)
     const headerH = stickyActors && active.length ? Math.max(...active.map(a=>a.box.h))+14 : 0
     const h = Math.max(1,end-top+headerH+8)
     const w = Math.max(span.w,h*aspect)
@@ -206,16 +209,24 @@ export class SequenceSvg {
       attrBox(this.clipRect,clip)
       this.content.setAttribute('clip-path',`url(#${this.clip.id})`)
     } else this.content.removeAttribute('clip-path')
+    const restoreActor=(actor:Actor)=>actor.visibility===null?actor.node.removeAttribute('visibility'):actor.node.setAttribute('visibility',actor.visibility)
     if (!sticky) {
       this.header.style.display='none'
+      for (const actor of this.actors) restoreActor(actor)
     } else {
       this.header.style.display=''
       this.header.setAttribute('opacity',String(sticky.opacity ?? 1))
       attrBox(this.headerBackground,{x:view.x,y:sticky.top,w:view.w,h:Math.max(0,sticky.bottom-sticky.top)})
       for (const [actor,group] of this.headerActors) {
-        const visible=bottom(actor.box)<=sticky.at+2&&actor.end>=sticky.at&&right(actor.box)>=view.x&&actor.box.x<=right(view)
+        const pinned=actor.box.y<=sticky.at+2&&actor.end>=sticky.at
+        const visible=pinned&&right(actor.box)>=view.x&&actor.box.x<=right(view)
         group.style.display=visible?'':'none'
-        if (visible) group.setAttribute('transform',`translate(0,${sticky.bottom-7-bottom(actor.box)})`)
+        if (visible) {
+          group.setAttribute('transform',`translate(0,${Math.max(sticky.top+7-actor.box.y,sticky.bottom-7-bottom(actor.box))})`)
+          // The original participant may still intersect the first clipped
+          // band. Do not render a second, partially visible copy below it.
+          actor.node.setAttribute('visibility','hidden')
+        } else restoreActor(actor)
       }
     }
     this.current=camera
@@ -223,6 +234,10 @@ export class SequenceSvg {
   get painted() { return this.current }
 
   dispose() {
+    for (const actor of this.actors) {
+      if (actor.visibility===null) actor.node.removeAttribute('visibility')
+      else actor.node.setAttribute('visibility',actor.visibility)
+    }
     this.svg.replaceChildren(...this.originalNodes)
     const restore=(name:string,value:string|null)=>value===null?this.svg.removeAttribute(name):this.svg.setAttribute(name,value)
     restore('style',this.initialStyle);restore('width',this.initialWidth);restore('height',this.initialHeight)
