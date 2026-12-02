@@ -1003,3 +1003,36 @@ symbol: heart
 ::right::
 
 <BrandMedia label="::right:: — контакты / QR-код" />
+
+
+---
+layout: brand-diagram
+---
+
+# Сворачивание промежуточных участников
+
+::diagram::
+
+<BrandSequence collapseInactive :steps="[{from:1,to:2,title:'Начало обработки'},{from:3,to:4,title:'Дальняя связь'},{from:5,to:6,title:'Возврат к исходным участникам'}]">
+
+```mermaid
+sequenceDiagram
+    participant A as Client
+    participant B as Gateway
+    participant C as Auth
+    participant D as Identity
+    participant E as Storage
+    participant F as Notifications
+    A->>B: Request
+    B->>C: Authenticate
+    A->>F: Notify user
+    F-->>A: Notification accepted
+    C->>D: Find account
+    D->>E: Read profile
+```
+
+</BrandSequence>
+
+::caption::
+
+Клики показывают исходную диаграмму, затем фокус с сокращением промежуточных вертикалей и их плавным восстановлением.

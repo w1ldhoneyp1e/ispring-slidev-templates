@@ -7,6 +7,7 @@ import lz from 'lz-string'
 import { inspectSequence, makeFrames, makeSteps } from '../lib/sequence/plan'
 import type { SequenceMode, SequenceStep } from '../lib/sequence/plan'
 import { interpolate, SequenceSvg } from '../lib/sequence/svg'
+import { unprojectX } from '../lib/sequence/fold'
 import type { Box, Camera } from '../lib/sequence/svg'
 
 const props = withDefaults(defineProps<{
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<{
   intro?: boolean
   outro?: boolean
   stickyActors?: boolean
+  collapseInactive?: boolean
   controls?: boolean
   showControls?: boolean
   showStepTitle?: boolean
@@ -28,7 +30,7 @@ const props = withDefaults(defineProps<{
   maxZoom?: number
 }>(), {
   mode: 'focus', messagesPerStep: 5, overview: true,
-  intro: undefined, outro: undefined, stickyActors: true,
+  intro: undefined, outro: undefined, stickyActors: true, collapseInactive: false,
   controls: true, showControls: true, showStepTitle: true, showStepNumber: true,
   duration: 720, minimap: true, at: '+1', maxZoom: 20,
 })
@@ -53,9 +55,10 @@ const showMap = computed(() => props.minimap && props.mode === 'focus' && !!adap
 const mapBox = computed(() => {
   const a=adapter.value, camera=paintedCamera.value
   if(!a||!camera) return
-  const f=a.full,v=camera.view
-  const x=Math.max(f.x,v.x),y=Math.max(f.y,v.y)
-  return {x,y,w:Math.max(0,Math.min(f.x+f.w,v.x+v.w)-x),h:Math.max(0,Math.min(f.y+f.h,v.y+v.h)-y)}
+  const f=a.full,v=camera.view, folds=camera.folds??[]
+  const left=unprojectX(v.x,folds), right=unprojectX(v.x+v.w,folds)
+  const x=Math.max(f.x,left),y=Math.max(f.y,v.y)
+  return {x,y,w:Math.max(0,Math.min(f.x+f.w,right)-x),h:Math.max(0,Math.min(f.y+f.h,v.y+v.h)-y)}
 })
 const aspect = computed(() => size.value.width / Math.max(1,size.value.height) || 16/9)
 
@@ -141,7 +144,8 @@ function targetCamera(): Camera | undefined {
   if (!a || !size.value.width || !size.value.height) return
   if (manualView.value) return a.manual(manualView.value)
   if (error.value || planning.value.error) return a.overview(aspect.value)
-  return a.camera(frame.value,aspect.value,size.value.width,props.stickyActors,parsed.value.blocks)
+  const collapse=frame.value.kind==='focus' && (frame.value.collapseInactive ?? props.collapseInactive)
+  return a.camera(frame.value,aspect.value,size.value.width,props.stickyActors,parsed.value.blocks,collapse)
 }
 function paint(smooth=false) {
   cancelAnimation()
@@ -153,7 +157,7 @@ function paint(smooth=false) {
     applyCamera(a,target);return
   }
   const distance=Math.abs(previous.view.x-target.view.x)+Math.abs(previous.view.y-target.view.y)+Math.abs(previous.view.w-target.view.w)+Math.abs(previous.view.h-target.view.h)
-  const clipChanged=JSON.stringify(previous.clip)!==JSON.stringify(target.clip)
+  const clipChanged=JSON.stringify(previous.clip)!==JSON.stringify(target.clip)||JSON.stringify(previous.folds)!==JSON.stringify(target.folds)
   if (distance<.5&&!clipChanged) { applyCamera(a,target);return }
   const start=performance.now()
   animating.value=true
@@ -238,7 +242,7 @@ function constrain(view: Box): Box {
   return {...view,x,y}
 }
 function zoom(factor:number,ax=.5,ay=.5,smooth=false) {
-  const a=adapter.value, current=manualView.value||a?.painted?.view
+  const a=adapter.value, current=manualView.value||a?.painted?.unfolded?.view||a?.painted?.view
   if (!a||!current) return
   const max=a.overview(aspect.value).view.w
   const min=Math.min(current.w,max/Math.max(1,props.maxZoom))
@@ -254,7 +258,7 @@ function wheel(event:WheelEvent) {
 }
 function pointerDown(event:PointerEvent) {
   if (!interactive.value||event.button!==0||!adapter.value?.painted||!viewport.value) return
-  drag={pointer:event.pointerId,x:event.clientX,y:event.clientY,view:{...adapter.value.painted.view},moved:false}
+  drag={pointer:event.pointerId,x:event.clientX,y:event.clientY,view:{...(adapter.value.painted.unfolded?.view??adapter.value.painted.view)},moved:false}
   viewport.value.setPointerCapture(event.pointerId)
 }
 function pointerMove(event:PointerEvent) {
@@ -279,7 +283,7 @@ function overview() {
 }
 
 watch(stepIndex,()=>{manualView.value=undefined;paint(true)},{flush:'post'})
-watch(()=>props.stickyActors,()=>paint(),{flush:'post'})
+watch(()=>[props.stickyActors,props.collapseInactive],()=>paint(true),{flush:'post'})
 onMounted(async()=>{
   register()
   await nextTick()
@@ -300,7 +304,7 @@ onUnmounted(()=>{
 </script>
 
 <template>
-  <div class="brand-sequence" :data-sequence-mode="mode" :data-sequence-step="stepIndex" :data-sequence-total="frames.length" :data-sequence-ready="!loading && !!adapter" :data-sequence-animating="animating">
+  <div class="brand-sequence" :data-sequence-mode="mode" :data-sequence-folded="paintedCamera?.folds?.filter(f=>f.progress>.99).reduce((n,f)=>n+f.hidden.length,0)??0" :data-sequence-step="stepIndex" :data-sequence-total="frames.length" :data-sequence-ready="!loading && !!adapter" :data-sequence-animating="animating">
     <div v-if="visibleBar" class="brand-sequence-bar">
       <div v-if="visibleStatus" class="brand-sequence-status" aria-live="polite">
         <strong v-if="showStepTitle">{{ caption }}</strong>

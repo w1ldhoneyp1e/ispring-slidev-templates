@@ -1,9 +1,11 @@
 import type { SequenceBlock, SequenceFrame } from './plan'
+import { HorizontalProjection, hiddenProgress, projectX } from './fold'
+import type { Fold } from './fold'
 
 export interface Box { x: number; y: number; w: number; h: number }
-interface Message { box: Box; from: string; to: string }
+interface Message { box: Box; from: string; to: string; node: SVGGraphicsElement; labels: SVGGraphicsElement[] }
 interface Actor { node: SVGGraphicsElement; box: Box; name: string; end: number; visibility: string | null }
-export interface Camera { view: Box; clip?: Box; sticky?: { top: number; bottom: number; at: number; opacity?: number } }
+export interface Camera { view: Box; folds?: Fold[]; unfolded?: Camera; clip?: Box; sticky?: { top: number; bottom: number; at: number; opacity?: number } }
 const ns = 'http://www.w3.org/2000/svg'
 const bottom = (b: Box) => b.y + b.h
 const right = (b: Box) => b.x + b.w
@@ -53,7 +55,9 @@ export class SequenceSvg {
   private readonly originalNodes: ChildNode[]
   private readonly blockBounds: Box[]
   private readonly noteBounds: Box[]
+  private readonly branchTitles: Box[]
   private current?: Camera
+  private projection?: HorizontalProjection
 
   constructor(readonly svg: SVGSVGElement) {
     this.initialView = svg.getAttribute('viewBox') || ''
@@ -68,14 +72,16 @@ export class SequenceSvg {
     const lines = [...svg.querySelectorAll<SVGGraphicsElement>('[data-et="message"], .messageLine0, .messageLine1')]
     this.messages = lines.map(node => {
       let box = bounds(node)
+      const labels: SVGGraphicsElement[] = []
       // Mermaid 12 renders labels immediately before their arrow (one text
       // element per line, or foreignObject for a math label).
       for (let prev = node.previousElementSibling; prev && (prev.classList.contains('messageText') || prev.tagName.toLowerCase() === 'foreignobject'); prev = prev.previousElementSibling) {
+        labels.push(prev as SVGGraphicsElement)
         const label = bounds(prev)
         if (label) box = box ? union(box,label) : label
       }
       if (!box) throw new Error('Не удалось измерить сообщение.')
-      return {box, from:node.getAttribute('data-from') || '', to:node.getAttribute('data-to') || ''}
+      return {box, node, labels, from:node.getAttribute('data-from') || '', to:node.getAttribute('data-to') || ''}
     })
     const life = [...svg.querySelectorAll('[data-et="life-line"], .actor-line')]
     this.actors = [...svg.querySelectorAll<SVGGraphicsElement>('[data-et="participant"]')].flatMap(node => {
@@ -98,6 +104,9 @@ export class SequenceSvg {
     })
     this.blockBounds = [...svg.querySelectorAll('.loopLine')].map(n=>n.parentElement).filter((n,i,a)=>n&&a.indexOf(n)===i).flatMap(n=>{const b=bounds(n!);return b&&b.h>0&&b.w>0?[b]:[]})
     this.noteBounds = [...svg.querySelectorAll('[data-et="note"]')].flatMap(n=>{const b=bounds(n);return b?[b]:[]})
+    // Include a branch caption as a whole, rather than clipping its letters
+    // at the transition between two selected message bands.
+    this.branchTitles = [...svg.querySelectorAll('.loopText, .sectionTitle')].flatMap(n=>{const b=bounds(n);return b?[b]:[]})
     this.defs = element('defs')
     this.clip = element('clipPath')
     this.clip.id = `brand-sequence-clip-${++instance}`
@@ -130,6 +139,7 @@ export class SequenceSvg {
       this.content.append(node)
     }
     svg.append(this.defs,this.content,this.header)
+    try { this.projection=new HorizontalProjection(this.content,this.actors,this.messages,this.header) } catch { /* Unsupported SVG: retain ordinary camera. */ }
     svg.setAttribute('width','100%')
     svg.setAttribute('height','100%')
     svg.style.setProperty('width','100%','important')
@@ -142,7 +152,7 @@ export class SequenceSvg {
 
   overview(aspect: number): Camera { return {view:fit(this.full,aspect)} }
 
-  camera(frame: SequenceFrame, aspect: number, width: number, stickyActors: boolean, blocks: SequenceBlock[]): Camera {
+  camera(frame: SequenceFrame, aspect: number, width: number, stickyActors: boolean, blocks: SequenceBlock[], collapseInactive=false): Camera {
     if (frame.kind === 'overview' || !this.messages.length) return this.overview(aspect)
     const range = this.messages.slice(frame.from-1,frame.to)
     if (!range.length) return this.overview(aspect)
@@ -171,6 +181,15 @@ export class SequenceSvg {
         top=Math.min(top,note.y-4); end=Math.max(end,bottom(note)+4)
       }
     }
+    if (frame.kind === 'focus') {
+      for (const title of this.branchTitles) {
+        if (title.y>=previousBottom && bottom(title)<=region.y+2) {
+          top=Math.min(top,Math.max(previousBottom,title.y-20))
+        } else if (title.y>=bottom(region) && title.y<=nextTop) {
+          end=Math.min(end,Math.max(bottom(region)+3,title.y-20))
+        }
+      }
+    }
     top=Math.max(this.full.y,top);end=Math.min(bottom(this.full),end)
     if (frame.kind === 'focus' && stickyActors) {
       // A tall actor (e.g. a stick figure) may overlap the first message's
@@ -197,13 +216,37 @@ export class SequenceSvg {
     const viewX=w>=this.full.w?this.full.x+(this.full.w-w)/2:clamp(center-w/2,this.full.x,right(this.full)-w)
     // Reserve a fixed strip above the current messages for actor labels.
     const view = {x:viewX,y:top-headerH-4,w,h:viewH}
-    return {view,clip:{x:this.full.x-2,y:top,w:this.full.w+4,h:end-top},sticky:headerH?{top:view.y,bottom:top,at:top}:undefined}
+    const base:Camera = {view,clip:{x:this.full.x-2,y:top,w:this.full.w+4,h:end-top},sticky:headerH?{top:view.y,bottom:top,at:top}:undefined}
+    if (!collapseInactive || !base.sticky || !this.projection) return base
+    const folds=this.projection.plan(top,end)
+    if(!folds.length)return base
+    const px=(x:number)=>projectX(x,folds)
+    const dx=(name:string)=>{const l=this.projection!.lanes.find(l=>l.name===name);return l?px(l.x)-l.x:0}
+    let left=px(span.x), rightEdge=px(span.x+span.w)
+    // The text and actor boxes are translated rather than compressed, so
+    // account for their original widths when choosing the final camera.
+    for(const m of range) for(const label of m.labels){
+      const b=bounds(label);if(!b)continue
+      const shift=(dx(m.from)+dx(m.to))/2
+      left=Math.min(left,b.x+shift-10);rightEdge=Math.max(rightEdge,right(b)+shift+10)
+    }
+    for(const a of active.filter(a=>names.has(a.name))){
+      left=Math.min(left,a.box.x+dx(a.name)-8)
+      rightEdge=Math.max(rightEdge,right(a.box)+dx(a.name)+8)
+    }
+    const foldedWidth=Math.max(rightEdge-left,h*aspect)
+    // Do not introduce a break if it would barely improve readability.
+    if(foldedWidth>=w*.9)return base
+    const foldedView={x:(left+rightEdge-foldedWidth)/2,y:view.y,w:foldedWidth,h:foldedWidth/aspect}
+    return {...base,view:foldedView,folds,unfolded:base}
   }
 
   manual(view: Box): Camera { return {view} }
 
   paint(camera: Camera) {
     const {view,clip,sticky}=camera
+    const folds=camera.folds??[]
+    this.projection?.apply(folds)
     this.svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`)
     if (clip) {
       attrBox(this.clipRect,clip)
@@ -212,6 +255,7 @@ export class SequenceSvg {
     const restoreActor=(actor:Actor)=>actor.visibility===null?actor.node.removeAttribute('visibility'):actor.node.setAttribute('visibility',actor.visibility)
     if (!sticky) {
       this.header.style.display='none'
+      this.projection?.markers([],0)
       for (const actor of this.actors) restoreActor(actor)
     } else {
       this.header.style.display=''
@@ -219,21 +263,27 @@ export class SequenceSvg {
       attrBox(this.headerBackground,{x:view.x,y:sticky.top,w:view.w,h:Math.max(0,sticky.bottom-sticky.top)})
       for (const [actor,group] of this.headerActors) {
         const pinned=actor.box.y<=sticky.at+2&&actor.end>=sticky.at
-        const visible=pinned&&right(actor.box)>=view.x&&actor.box.x<=right(view)
+        const lane=this.projection?.lanes.find(l=>l.name===actor.name)
+        const dx=lane?projectX(lane.x,folds)-lane.x:0
+        const opacity=1-hiddenProgress(actor.name,folds)
+        const visible=pinned&&right(actor.box)+dx>=view.x&&actor.box.x+dx<=right(view)
+        group.setAttribute('opacity',String(opacity))
         group.style.display=visible?'':'none'
         if (visible) {
-          group.setAttribute('transform',`translate(0,${Math.max(sticky.top+7-actor.box.y,sticky.bottom-7-bottom(actor.box))})`)
+          group.setAttribute('transform',`translate(${dx},${Math.max(sticky.top+7-actor.box.y,sticky.bottom-7-bottom(actor.box))})`)
           // The original participant may still intersect the first clipped
           // band. Do not render a second, partially visible copy below it.
           actor.node.setAttribute('visibility','hidden')
         } else restoreActor(actor)
       }
+      this.projection?.markers(folds,sticky.bottom)
     }
     this.current=camera
   }
   get painted() { return this.current }
 
   dispose() {
+    this.projection?.dispose()
     for (const actor of this.actors) {
       if (actor.visibility===null) actor.node.removeAttribute('visibility')
       else actor.node.setAttribute('visibility',actor.visibility)
@@ -251,6 +301,20 @@ export class SequenceSvg {
 export function interpolate(a: Camera, b: Camera, progress: number, full: Box): Camera {
   if (progress<=0) return a
   if (progress>=1) return b
+  if (a.folds?.length || b.folds?.length) {
+    const expandedA=a.unfolded??a, expandedB=b.unfolded??b
+    const start=a.folds?.length ? .28 : 0
+    const finish=b.folds?.length ? .72 : 1
+    if(progress<start) {
+      const p=progress/start, t=p*p*(3-2*p)
+      return foldTransition(a,expandedA,1-t)
+    }
+    if(progress>finish) {
+      const p=(progress-finish)/(1-finish),t=p*p*(3-2*p)
+      return foldTransition(b,expandedB,t)
+    }
+    return interpolate(expandedA,expandedB,(progress-start)/(finish-start),full)
+  }
   const t=progress*progress*(3-2*progress)
   const lerp=(x:number,y:number)=>x+(y-x)*t
   const cx=(r:Box)=>r.x+r.w/2, cy=(r:Box)=>r.y+r.h/2
@@ -293,4 +357,14 @@ export function interpolate(a: Camera, b: Camera, progress: number, full: Box): 
     clip={x:clipX,y:clipY,w:Math.max(0,clipRight-clipX),h:Math.max(0,clipBottom-clipY)}
   }
   return {view,clip,sticky}
+}
+
+
+// Interpolate horizontal projection and its camera together, with a fixed
+// message band. Original positions are restored before panning to a new band.
+function foldTransition(folded:Camera, expanded:Camera, amount:number):Camera {
+  const lerp=(a:number,b:number)=>a+(b-a)*amount
+  const a=expanded.view,b=folded.view
+  return {...expanded, view:{x:lerp(a.x,b.x),y:lerp(a.y,b.y),w:lerp(a.w,b.w),h:lerp(a.h,b.h)},
+    folds:folded.folds?.map(f=>({...f,progress:f.progress*amount})),unfolded:expanded}
 }

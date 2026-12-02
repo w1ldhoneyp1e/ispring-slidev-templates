@@ -1,5 +1,5 @@
 export type SequenceMode = 'overview' | 'reveal' | 'focus' | 'manual'
-export interface SequenceStep { from: number; to: number; title?: string }
+export interface SequenceStep { from: number; to: number; title?: string; collapseInactive?: boolean }
 export interface SequenceBlock { from: number; to: number; kind: string }
 export interface SequencePlan { count: number; blocks: SequenceBlock[] }
 export type SequenceFrame = { kind: 'overview'; title: string } | ({ kind: 'focus' | 'reveal'; title: string } & SequenceStep)
