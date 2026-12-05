@@ -668,66 +668,148 @@ template: 3fr 2fr
 </BrandCard>
 
 <div class="text-note">Модификаторы <code>v-click.fill</code> и <code>v-click.underline</code>: <code>.orange</code>, <code>.graphite</code> (<code>.dark</code>), <code>.gray</code>, <code>.white</code>, <code>.muted</code>.</div>
-
 ---
 layout: brand-cols
+columns: 2
 align: start
 class: text-sm
 ---
 
-# Блоки и карточки
+# Карточки и callout
 
 ::col1::
 
-<BrandCallout>
-
-**BrandCallout** — серый фон, оранжевая полоса.
-
-</BrandCallout>
-
-<BrandCallout color="graphite" border-color="orange">
-
-`color="graphite"` + `border-color="orange"`
-
-</BrandCallout>
-
-<BrandCallout color="orange" text-color="graphite" border-color="white">
-
-`color="orange"` + `text-color="graphite"` + `border-color="white"`
-
-</BrandCallout>
-
-<BrandCallout color="muted" border-color="gray">
-
-`color="muted"` + `border-color="gray"`
-
-</BrandCallout>
-
-::col2::
-
 <BrandCard>
 
-**BrandCard** — базовая карточка с *Markdown*.
+**BrandCard** — базовая серая карточка.
 
 </BrandCard>
 
 <BrandCard color="graphite" text-color="orange">
 
-`color="graphite"` + `text-color="orange"`
+Свой фон и текст (`color` + `text-color`).
 
 </BrandCard>
 
 <BrandCard outline.gray color="orange">
 
-`outline.gray color="orange"` — заливка + рамка.
+Заливка и рамка (`outline.gray`).
 
 </BrandCard>
 
 <BrandCard outline color="orange" text-color="orange">
 
-`outline` `color="orange"` `text-color="orange"`
+Контур без заливки (`outline`).
 
 </BrandCard>
+
+::col2::
+
+<BrandCallout>
+
+**BrandCallout** — вывод с полосой слева.
+
+</BrandCallout>
+
+<BrandCallout color="graphite" border-color="orange">
+
+Тёмный блок и оранжевая полоса.
+
+</BrandCallout>
+
+<BrandCallout color="orange" text-color="graphite" border-color="white">
+
+Свои цвета фона, текста и `border-color`.
+
+</BrandCallout>
+
+<BrandCallout color="muted" border-color="gray">
+
+Приглушённый фон и серая полоса.
+
+</BrandCallout>
+
+::full::
+
+<div class="text-note">Палитра темы: <code>orange</code>, <code>graphite</code> (<code>dark</code>), <code>gray</code>, <code>white</code>, <code>muted</code>. То же работает через классы <code>.brand-*</code>, <code>.brand-text-*</code>, <code>.brand-border-*</code>, <code>.brand-accent-*</code>.</div>
+
+---
+layout: brand-cols
+columns: 2
+template: 1.1fr 1fr
+align: start
+class: text-sm
+---
+
+# Карточки и цитаты в Markdown
+
+::col1::
+
+> Базовая карточка через обычный `>`.
+
+> {.orange .outline-gray}
+> Карточка через `{.mod}` с фоном и рамкой.
+
+> [!quote] Автор цитаты
+> Серая цитата с подписью по умолчанию.
+
+>[!quote graphite] Автор цитаты
+> Цветная цитата на графитовом фоне.
+
+::col2::
+
+```md
+> Базовая карточка
+
+> {.orange .outline-gray}
+> Модификаторы {.color}, {.text-*},
+> {.outline} и {.outline-*}
+
+> [!quote] Автор
+> Цитата на сером фоне
+
+>[!quote graphite] Автор
+> Цветная цитата (любой цвет темы)
+```
+
+---
+layout: brand-cols
+columns: 2
+template: 1.1fr 1fr
+align: start
+class: text-sm
+---
+
+# Callout в Markdown
+
+::col1::
+
+> [!note]
+> `[!note]` — стандартный блок без заголовка.
+
+> [!tip]
+> `[!tip]` — графитовый акцент.
+
+> [!important] Заголовок
+> `[!important]` — оранжевый с заголовком.
+
+> [!white text:graphite border:orange]
+> Прямой выбор цвета, `text:` и `border:`.
+
+::col2::
+
+```md
+> [!note]
+> Пресет без заголовка и иконки
+
+> [!important] Заголовок
+> Свой заголовок на первой строке
+
+> [!white text:graphite border:orange]
+> Прямые цвета прямо в теге
+```
+
+<div class="text-note">Пресеты: <code>[!note]</code>, <code>[!tip]</code>, <code>[!important]</code>, <code>[!warning]</code>, <code>[!caution]</code>. Либо сразу любой цвет темы: <code>[!orange]</code>, <code>[!graphite]</code>, <code>[!muted]</code>.</div>
 
 ---
 layout: brand-split
@@ -1278,4 +1360,4 @@ class: text-sm
 
 # Уменьшенный слайд
 
-Весь слайд (заголовки, текст, таблицы, списки) пропорционально уменьшается.
+Весь слайд (текст, таблицы, списки) пропорционально уменьшается.
