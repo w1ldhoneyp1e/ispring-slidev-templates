@@ -379,6 +379,43 @@ columns: 2
 <BrandMedia label="::media2:: — второе изображение" />
 
 ---
+layout: brand-cols
+columns: 2
+align: start
+---
+
+# Потоковые колонки (`brand-cols`)
+
+::col1::
+
+1. Первый шаг в обычном Markdown
+2. Второй шаг с <span v-click.fill="1">плавной заливкой</span>
+
+::col2::
+
+<BrandCallout>
+
+Готовый акцентный блок в стиле темы.
+
+</BrandCallout>
+
+::full::
+
+Полноширинный вывод между рядами, а ниже — ещё один ряд колонок.
+
+::col1::
+
+Левая второго ряда с <mark>меткой</mark>
+
+::col2::
+
+Правая второго ряда <span v-click.underline="2">с подчёркиванием</span>
+
+::media::
+
+<BrandMedia label="Изображение под всеми рядами" />
+
+---
 layout: brand-gallery
 ---
 
@@ -465,11 +502,70 @@ number: '02'
 Готовые элементы можно вставлять в Markdown без импорта.
 
 ---
-layout: brand-split
+layout: brand-cols
+align: start
+class: text-sm
+---
+
+# Маркированные списки
+
+::col1::
+
+Обычный список `-` в Markdown автоматически получает фирменную оранжевую стрелку.
+
+- Пункт с фирменной оранжевой стрелкой
+- Второй пункт списка
+- Акцент на важной мысли
+
+### Стандартные маркеры (`.list-plain`)
+
+<div class="list-plain">
+
+- Классический маркер-диск без стрелок
+- Подходит для нейтральных перечислений
+
+</div>
+
+### Без маркеров (`.list-none`)
+
+<div class="list-none">
+
+- Строка без маркера и отступа слева
+- Удобно для ссылок, подписей и контактов
+
+</div>
+
+::col2::
+
+```md
+- Фирменная стрелка по умолчанию
+- Второй пункт
+
+<div class="list-plain">
+
+- Стандартные точки браузера
+- Второй пункт
+
+</div>
+
+<div class="list-none">
+
+- Без маркеров и отступа
+- Второй пункт
+
+</div>
+```
+
+<div class="text-note">Классы <code>list-plain</code> и <code>list-none</code> можно вешать на обёртку <code>&lt;div&gt;</code>, напрямую на <code>&lt;ul&gt;</code> или на весь слайд через <code>class: list-plain</code> во frontmatter.</div>
+
+---
+layout: brand-grid
 align: start
 ---
 
 # Нумерованные списки
+
+::col1::
 
 `BrandNumberedList` — шаги, порядок действий или план.
 
@@ -480,19 +576,299 @@ align: start
   <li>Запланировать итерацию</li>
 </BrandNumberedList>
 
-::right::
+::col2::
 
 ```html
 <BrandNumberedList
-  :items="['Первый', 'Второй']" />
+        :items="['Первый', 'Второй']" />
 
 <BrandNumberedList
-  brackets="curly" :start="4" padded>
-  <li>Следующий этап</li>
+        brackets="curly" :start="4" padded>
+    <li>Следующий этап</li>
 </BrandNumberedList>
 ```
 
 `brackets` — square/curly; `start` — первый номер; `padded` — ведущий ноль.
+
+---
+layout: brand-cols
+align: start
+class: text-sm
+columns: 3
+template: 2fr 1fr 1fr
+---
+
+# Нумерованные списки в Markdown
+
+::col1::
+
+Либо можно в стиле markdown:
+
+1. Собрать требования
+2. Выбрать архитектуру
+3. Проверить решение
+
+Начать можно с любого номера:
+
+10. Обсудить результат
+1. Запланировать итерацию
+
+<span v-click.fill="1">Важно:</span>
+
+<v-clicks>
+
+1. По умолчанию есть ведущий ноль
+2. Имеет значение только первый номер списка: `3. 1. 10.` превратится в `[03] [04] [05]`
+
+</v-clicks>
+
+::col2::
+
+```html
+1. Первый
+2. Второй
+<div class="ol-curly">
+
+    5. Пятый
+    123. Шестой
+</div>
+<div class="ol-unpadded">
+
+    7. Седьмой
+    2. Восьмой
+</div>
+<div class="list-plain">
+
+    9. Девятый
+    1. Десятый
+</div>
+```
+
+::col3::
+
+1. Первый
+2. Второй
+
+<div class="ol-curly">
+
+5. Пятый
+123. Шестой
+
+</div>
+
+<div class="ol-unpadded">
+
+7. Седьмой
+2. Восьмой
+
+</div>
+
+<div class="list-plain">
+
+9. Девятый
+1. Десятый
+
+</div>
+
+---
+layout: brand-cols
+leftWidth: 55%
+align: start
+class: text-sm
+template: 3fr 2fr
+---
+
+# Выделение и линии по клику
+
+::col1::
+
+На белом фоне: <span v-click.fill.graphite="1">графитовая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+<BrandCard>
+
+На сером фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.graphite="1">графитовая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="graphite">
+
+На графитовом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="muted">
+
+На приглушённом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.graphite="1">графитовая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="orange">
+
+На оранжевом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill="1">графитовая</span> и <span v-click.fill.muted="1">приглушённая</span>.
+
+</BrandCard>
+
+::col2::
+
+### Линии
+
+На белом: <span v-click.underline="2">оранжевая</span>, <span v-click.underline.graphite="2">графитовая</span>, <span v-click.underline.muted="2">приглушённая</span> и <span v-click.underline.gray="2">серая</span>.
+
+<BrandCard color="graphite">
+
+На графитовом: <span v-click.underline.white="2">белая</span>, <span v-click.underline.gray="2">серая</span> и <span v-click.underline="2">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="orange">
+
+На оранжевом: <span v-click.underline="2">графитовая</span>, <span v-click.underline.white="2">белая</span> и <span v-click.underline.gray="2">серая</span>.
+
+</BrandCard>
+
+<div class="text-note">Модификаторы <code>v-click.fill</code> и <code>v-click.underline</code>: <code>.orange</code>, <code>.graphite</code> (<code>.dark</code>), <code>.gray</code>, <code>.white</code>, <code>.muted</code>.</div>
+---
+layout: brand-cols
+columns: 2
+align: start
+class: text-sm
+---
+
+# Карточки и callout
+
+::col1::
+
+<BrandCard>
+
+**BrandCard** — базовая серая карточка.
+
+</BrandCard>
+
+<BrandCard color="graphite" text-color="orange">
+
+Свой фон и текст (`color` + `text-color`).
+
+</BrandCard>
+
+<BrandCard outline.gray color="orange">
+
+Заливка и рамка (`outline.gray`).
+
+</BrandCard>
+
+<BrandCard outline color="orange" text-color="orange">
+
+Контур без заливки (`outline`).
+
+</BrandCard>
+
+::col2::
+
+<BrandCallout>
+
+**BrandCallout** — вывод с полосой слева.
+
+</BrandCallout>
+
+<BrandCallout color="graphite" border-color="orange">
+
+Тёмный блок и оранжевая полоса.
+
+</BrandCallout>
+
+<BrandCallout color="orange" text-color="graphite" border-color="white">
+
+Свои цвета фона, текста и `border-color`.
+
+</BrandCallout>
+
+<BrandCallout color="muted" border-color="gray">
+
+Приглушённый фон и серая полоса.
+
+</BrandCallout>
+
+::full::
+
+<div class="text-note">Палитра темы: <code>orange</code>, <code>graphite</code> (<code>dark</code>), <code>gray</code>, <code>white</code>, <code>muted</code>. То же работает через классы <code>.brand-*</code>, <code>.brand-text-*</code>, <code>.brand-border-*</code>, <code>.brand-accent-*</code>.</div>
+
+---
+layout: brand-cols
+columns: 2
+template: 1.1fr 1fr
+align: start
+class: text-sm
+---
+
+# Карточки и цитаты в Markdown
+
+::col1::
+
+> Базовая карточка через обычный `>`.
+
+> {.orange .outline-gray}
+> Карточка через `{.mod}` с фоном и рамкой.
+
+> [!quote] Автор цитаты
+> Серая цитата с подписью по умолчанию.
+
+>[!quote graphite] Автор цитаты
+> Цветная цитата на графитовом фоне.
+
+::col2::
+
+```md
+> Базовая карточка
+
+> {.orange .outline-gray}
+> Модификаторы {.color}, {.text-*},
+> {.outline} и {.outline-*}
+
+> [!quote] Автор
+> Цитата на сером фоне
+
+>[!quote graphite] Автор
+> Цветная цитата (любой цвет темы)
+```
+
+---
+layout: brand-cols
+columns: 2
+template: 1.1fr 1fr
+align: start
+class: text-sm
+---
+
+# Callout в Markdown
+
+::col1::
+
+> [!note]
+> `[!note]` — стандартный блок без заголовка.
+
+> [!tip]
+> `[!tip]` — графитовый акцент.
+
+> [!important] Заголовок
+> `[!important]` — оранжевый с заголовком.
+
+> [!white text:graphite border:orange]
+> Прямой выбор цвета, `text:` и `border:`.
+
+::col2::
+
+```md
+> [!note]
+> Пресет без заголовка и иконки
+
+> [!important] Заголовок
+> Свой заголовок на первой строке
+
+> [!white text:graphite border:orange]
+> Прямые цвета прямо в теге
+```
+
+<div class="text-note">Пресеты: <code>[!note]</code>, <code>[!tip]</code>, <code>[!important]</code>, <code>[!warning]</code>, <code>[!caution]</code>. Либо сразу любой цвет темы: <code>[!orange]</code>, <code>[!graphite]</code>, <code>[!muted]</code>.</div>
 
 ---
 layout: brand-split
@@ -511,8 +887,8 @@ align: start
 
 ```html
 <BrandMetric
-  value="42"
-  label="Участника тестирования" />
+        value="42"
+        label="Участника тестирования" />
 ```
 
 `value` — число или строка.
@@ -555,9 +931,9 @@ align: start
 
 ```html
 <BrandMedia
-  src="/images/photo.jpg"
-  alt="Фото проекта"
-  fit="contain" />
+        src="/images/photo.jpg"
+        alt="Фото проекта"
+        fit="contain" />
 ```
 
 - Файлы положите в `public/images/`.
@@ -1004,7 +1380,6 @@ symbol: heart
 
 <BrandMedia label="::right:: — контакты / QR-код" />
 
-
 ---
 layout: brand-diagram
 ---
@@ -1036,3 +1411,12 @@ sequenceDiagram
 ::caption::
 
 Клики показывают исходную диаграмму, затем фокус с сокращением промежуточных вертикалей и их плавным восстановлением.
+
+---
+layout: brand-default
+class: text-sm
+---
+
+# Уменьшенный слайд
+
+Весь слайд (текст, таблицы, списки) пропорционально уменьшается.

@@ -14,6 +14,7 @@ import BrandFooter from '../components/BrandFooter.vue'
         <div class="brand-gallery-cell"><slot name="three" /></div>
         <div class="brand-gallery-cell"><slot name="four" /></div>
       </div>
+      <div v-if="$slots.full" class="brand-full"><slot name="full" /></div>
     </main>
     <BrandFooter />
   </div>
