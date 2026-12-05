@@ -92,6 +92,7 @@ npm run demo
 | Параметр | Значение |
 |---|---|
 | `layout` | Имя макета |
+| `class` | Классы слайда: `text-sm` (уменьшает контент без изменения заголовков), `text-compact` (уменьшает текст и отступы), `ol-curly`, `ol-unpadded` |
 | `year` | Год справа вверху; `false` скрывает |
 | `footerTitle` | Подпись слева внизу; `false` скрывает |
 | `slideNumber` | `true` — автоматический номер, `'03'` — свой, `false` — скрыть |
@@ -105,20 +106,53 @@ npm run demo
 |---|---|---|
 | `brand-cover` | Обложка | `footer`, `symbol`; `author`, `symbol` |
 | `brand-default` | Обычный белый слайд | — |
-| `brand-split` | Две колонки | `right`, `symbol`; `leftWidth: 32%`, `align: start/center/end`, `symbol` |
+| `brand-split` | Две колонки | `right`, `full`, `symbol`; `leftWidth: 32%`, `align: start/center/end`, `symbol` |
 | `brand-section` | Разделитель | `symbol`; `number` — номер раздела, `symbol` |
 | `brand-accent` | Оранжевая полоса снизу | `accent` |
 | `brand-diagram` | Диаграмма или схема | `diagram`, `caption` |
 | `brand-media` | Широкое изображение | `lead`, `media`; `dark: true` — тёмный фон |
-| `brand-grid` | Две или три колонки | `col1`–`col3`, `media` или `media1`–`media3`; `columns: 2/3`, `align: start/center/end/stretch` |
+| `brand-grid` | Две или три колонки | `col1`–`col3`, `media` или `media1`–`media3`, `full`; `columns: 2/3`, `align: start/center/end/stretch` |
+| `brand-cols` | Потоковые ряды колонок и блоков в произвольном порядке | `col1`–`col3`, `full`, `media`, `media1`–`media3` (можно чередовать и повторять); `columns: 2/3`, `align: start/center/end/stretch`, `template` |
 | `brand-statement` | Крупный тезис на оранжевом фоне | `<mark>` выделяет текст графитовым |
 | `brand-bands` | Две цветные полосы | `top-right`, `bottom-left`, `bottom-right` |
-| `brand-gallery` | Фотомозаика | `one`, `two`, `three`, `four`, `large` |
+| `brand-gallery` | Фотомозаика | `one`, `two`, `three`, `four`, `large`, `full` |
 | `brand-end` | Заключительный слайд | `right`, `symbol`; `symbol` |
 
 У всех макетов есть основная область для обычного Markdown. Полные примеры разметки — в [demo.md](demo.md).
 
+### Выделение по клику и цветовые классы
+
+- **Выделение по клику (`v-click.fill`, `v-click.underline`):**
+
+  ```html
+  <span v-click.fill>оранжевая плашка</span>
+  <span v-click.fill.graphite>графитовая</span>
+  <span v-click.underline.muted>подчёркивание</span>
+  ```
+
+  Доступные цветовые модификаторы: `.orange`, `.graphite` (`.dark`), `.gray`, `.white`, `.muted`. На оранжевом фоне (`brand-statement`, `brand-orange`) заливка и линия по умолчанию автоматически становятся графитовыми.
+- **Метки `<mark>` и `[mark]`:** `<mark>текст</mark>` или `<span mark>текст</span>`; цвет можно менять классами `.brand-graphite`, `.brand-gray`, `.brand-white`, `.brand-muted`, `.brand-text-*`.
+- **Цвета и типографика (UnoCSS):** цвета палитры доступны как `text-brand-orange`, `bg-brand-gray`, `border-brand-line` (`orange`, `graphite`, `gray`, `white`, `muted`, `line`), шрифты — `font-heading` и `font-body`, а также утилиты `text-lead`, `text-note`, `text-display`, `text-compact` и `brand-divider`.
+
 ## Компоненты
+
+**Блоки и карточки** — `BrandCard` и `BrandCallout`:
+
+```html
+<BrandCallout color="graphite" border-color="orange">
+
+Текст с *Markdown* внутри блока.
+
+</BrandCallout>
+
+<BrandCard outline.gray color="orange">
+
+Оранжевая карточка с серой рамкой.
+
+</BrandCard>
+```
+
+Пропсы `color`, `text-color`, `border-color` (или `accent` в `BrandCallout`) и `outline` принимают только цвета темы: `orange`, `graphite` (`dark`), `gray`, `white`, `muted`. На `BrandCard` `outline` можно задавать как булевым (`outline` — прозрачная карточка с рамкой), так и с цветом (`outline="gray"` или `outline.gray` в паре с `color`). Те же стили работают через классы `.brand-*`, `.brand-text-*`, `.brand-accent-*`, `.brand-border-*`. Если внутри компонента используется Markdown-разметка, оставляйте пустые строки после открывающего и перед закрывающим тегом.
 
 **Символы** — `BrandSymbol`:
 
@@ -129,7 +163,11 @@ npm run demo
 
 `size` — ширина в пикселях или CSS-единицах, `color` — цвет (по умолчанию оранжевый), `original` сохраняет исходные цвета SVG. Все имена есть в каталоге на демонстрационных слайдах и в [assets/brand/symbols](assets/brand/symbols); двойная стрелка — `arrows`.
 
-**Нумерованный список** — `BrandNumberedList`:
+**Списки:**
+
+Обычные списки в Markdown оформляются автоматически: `-` получает фирменные оранжевые стрелки, а `1. 2. 3.` — нумерацию `[01]`, `[02]` (стартовый номер сохраняется). Для настройки вида используйте классы `.ol-curly` (`{01}`), `.ol-unpadded` (`[1]`), `.list-plain` (стандартные `1. 2. 3.` или точки) и `.list-none` (без маркеров у `<ul>`).
+
+Для передачи массива `:items` используйте компонент `BrandNumberedList`:
 
 ```html
 <BrandNumberedList brackets="square" :start="1" padded>
@@ -139,6 +177,52 @@ npm run demo
 ```
 
 `brackets="curly"` — фигурные скобки, `padded` — ведущий ноль, `start` — начальный номер. Вместо `li` можно передать `:items="['Первый', 'Второй']"`.
+
+Для описание этих стилей в Markdown списка используйте классы:
+```html
+<div class="ol-curly">
+
+1. Первый пункт   <!-- {01} -->
+2. Второй пункт   <!-- {02} -->
+
+</div>
+
+<div class="ol-unpadded">
+
+1. Первый пункт   <!-- [1] -->
+2. Второй пункт   <!-- [2] -->
+
+</div>
+
+<div class="list-plain">
+
+1. Обычный нумерованный список (1. 2. 3.)
+2. Второй пункт
+
+- Обычный маркированный список (точки вместо стрелок)
+- Второй пункт
+
+</div>
+
+<div class="list-none">
+
+- Пункт без маркера и без отступа слева
+- Второй пункт
+
+</div>
+```
+
+Или можно задать стиль на весь слайд:
+
+```markdown
+---
+layout: brand-default
+class: ol-curly ol-unpadded
+---
+
+1. Первый пункт   <!-- отобразится как {1} -->
+2. Второй пункт   <!-- отобразится как {2} -->
+```
 
 **Изображения и показатели:**
 

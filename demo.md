@@ -379,6 +379,43 @@ columns: 2
 <BrandMedia label="::media2:: — второе изображение" />
 
 ---
+layout: brand-cols
+columns: 2
+align: start
+---
+
+# Потоковые колонки (`brand-cols`)
+
+::col1::
+
+1. Первый шаг в обычном Markdown
+2. Второй шаг с <span v-click.fill="1">плавной заливкой</span>
+
+::col2::
+
+<BrandCallout>
+
+Готовый акцентный блок в стиле темы.
+
+</BrandCallout>
+
+::full::
+
+Полноширинный вывод между рядами, а ниже — ещё один ряд колонок.
+
+::col1::
+
+Левая второго ряда с <mark>меткой</mark>
+
+::col2::
+
+Правая второго ряда <span v-click.underline="2">с подчёркиванием</span>
+
+::media::
+
+<BrandMedia label="Изображение под всеми рядами" />
+
+---
 layout: brand-gallery
 ---
 
@@ -484,15 +521,213 @@ align: start
 
 ```html
 <BrandNumberedList
-  :items="['Первый', 'Второй']" />
+        :items="['Первый', 'Второй']" />
 
 <BrandNumberedList
-  brackets="curly" :start="4" padded>
-  <li>Следующий этап</li>
+        brackets="curly" :start="4" padded>
+    <li>Следующий этап</li>
 </BrandNumberedList>
 ```
 
 `brackets` — square/curly; `start` — первый номер; `padded` — ведущий ноль.
+
+---
+layout: brand-cols
+align: start
+class: text-sm
+columns: 3
+template: 2fr 1fr 1fr
+---
+
+# Нумерованные списки в Markdown
+
+::col1::
+
+Либо можно в стиле markdown:
+
+1. Собрать требования
+2. Выбрать архитектуру
+3. Проверить решение
+
+Начать можно с любого номера:
+
+10. Обсудить результат
+1. Запланировать итерацию
+
+<span v-click.fill="1">Важно:</span>
+
+<v-clicks>
+
+1. По умолчанию есть ведущий ноль
+2. Имеет значение только первый номер списка: `3. 1. 10.` превратится в `[03] [04] [05]`
+
+</v-clicks>
+
+::col2::
+
+```html
+1. Первый
+2. Второй
+<div class="ol-curly">
+
+    5. Пятый
+    123. Шестой
+</div>
+<div class="ol-unpadded">
+
+    7. Седьмой
+    2. Восьмой
+</div>
+<div class="list-plain">
+
+    9. Девятый
+    1. Десятый
+</div>
+```
+
+::col3::
+
+1. Первый
+2. Второй
+
+<div class="ol-curly">
+
+5. Пятый
+123. Шестой
+
+</div>
+
+<div class="ol-unpadded">
+
+7. Седьмой
+2. Восьмой
+
+</div>
+
+<div class="list-plain">
+
+9. Девятый
+1. Десятый
+
+</div>
+
+---
+layout: brand-cols
+leftWidth: 55%
+align: start
+class: text-sm
+template: 3fr 2fr
+---
+
+# Выделение и линии по клику
+
+::col1::
+
+На белом фоне: <span v-click.fill.graphite="1">графитовая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+<BrandCard>
+
+На сером фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.graphite="1">графитовая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="graphite">
+
+На графитовом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.muted="1">приглушённая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="muted">
+
+На приглушённом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill.graphite="1">графитовая</span> и <span v-click.fill="1">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="orange">
+
+На оранжевом фоне: <span v-click.fill.white="1">белая</span>, <span v-click.fill.gray="1">серая</span>, <span v-click.fill="1">графитовая</span> и <span v-click.fill.muted="1">приглушённая</span>.
+
+</BrandCard>
+
+::col2::
+
+### Линии
+
+На белом: <span v-click.underline="2">оранжевая</span>, <span v-click.underline.graphite="2">графитовая</span>, <span v-click.underline.muted="2">приглушённая</span> и <span v-click.underline.gray="2">серая</span>.
+
+<BrandCard color="graphite">
+
+На графитовом: <span v-click.underline.white="2">белая</span>, <span v-click.underline.gray="2">серая</span> и <span v-click.underline="2">оранжевая</span>.
+
+</BrandCard>
+
+<BrandCard color="orange">
+
+На оранжевом: <span v-click.underline="2">графитовая</span>, <span v-click.underline.white="2">белая</span> и <span v-click.underline.gray="2">серая</span>.
+
+</BrandCard>
+
+<div class="text-note">Модификаторы <code>v-click.fill</code> и <code>v-click.underline</code>: <code>.orange</code>, <code>.graphite</code> (<code>.dark</code>), <code>.gray</code>, <code>.white</code>, <code>.muted</code>.</div>
+
+---
+layout: brand-cols
+align: start
+class: text-sm
+---
+
+# Блоки и карточки
+
+::col1::
+
+<BrandCallout>
+
+**BrandCallout** — серый фон, оранжевая полоса.
+
+</BrandCallout>
+
+<BrandCallout color="graphite" border-color="orange">
+
+`color="graphite"` + `border-color="orange"`
+
+</BrandCallout>
+
+<BrandCallout color="orange" text-color="graphite" border-color="white">
+
+`color="orange"` + `text-color="graphite"` + `border-color="white"`
+
+</BrandCallout>
+
+<BrandCallout color="muted" border-color="gray">
+
+`color="muted"` + `border-color="gray"`
+
+</BrandCallout>
+
+::col2::
+
+<BrandCard>
+
+**BrandCard** — базовая карточка с *Markdown*.
+
+</BrandCard>
+
+<BrandCard color="graphite" text-color="orange">
+
+`color="graphite"` + `text-color="orange"`
+
+</BrandCard>
+
+<BrandCard outline.gray color="orange">
+
+`outline.gray color="orange"` — заливка + рамка.
+
+</BrandCard>
+
+<BrandCard outline color="orange" text-color="orange">
+
+`outline` `color="orange"` `text-color="orange"`
+
+</BrandCard>
 
 ---
 layout: brand-split
@@ -511,8 +746,8 @@ align: start
 
 ```html
 <BrandMetric
-  value="42"
-  label="Участника тестирования" />
+        value="42"
+        label="Участника тестирования" />
 ```
 
 `value` — число или строка.
@@ -555,9 +790,9 @@ align: start
 
 ```html
 <BrandMedia
-  src="/images/photo.jpg"
-  alt="Фото проекта"
-  fit="contain" />
+        src="/images/photo.jpg"
+        alt="Фото проекта"
+        fit="contain" />
 ```
 
 - Файлы положите в `public/images/`.
@@ -1004,7 +1239,6 @@ symbol: heart
 
 <BrandMedia label="::right:: — контакты / QR-код" />
 
-
 ---
 layout: brand-diagram
 ---
@@ -1036,3 +1270,12 @@ sequenceDiagram
 ::caption::
 
 Клики показывают исходную диаграмму, затем фокус с сокращением промежуточных вертикалей и их плавным восстановлением.
+
+---
+layout: brand-default
+class: text-sm
+---
+
+# Уменьшенный слайд
+
+Весь слайд (заголовки, текст, таблицы, списки) пропорционально уменьшается.

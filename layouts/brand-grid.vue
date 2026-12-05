@@ -12,7 +12,11 @@ withDefaults(defineProps<{
     <BrandHeader />
     <main class="brand-grid-main">
       <div v-if="$slots.default" class="brand-grid-heading"><slot /></div>
-      <BrandColumns :columns="columns" :align="align" :class="{ 'brand-grid-with-media': $slots.media || $slots.media1 || $slots.media2 || $slots.media3 }">
+      <BrandColumns
+          :columns="columns"
+          :align="align"
+          :class="{ 'brand-grid-with-media': $slots.media || $slots.media1 || $slots.media2 || $slots.media3 || $slots.full }"
+      >
         <template #col1><slot name="col1" /></template>
         <template #col2><slot name="col2" /></template>
         <template #col3><slot name="col3" /></template>
@@ -23,6 +27,7 @@ withDefaults(defineProps<{
         <template #col2><slot name="media2" /></template>
         <template #col3><slot name="media3" /></template>
       </BrandColumns>
+      <div v-if="$slots.full" class="brand-full"><slot name="full" /></div>
     </main>
     <BrandFooter />
   </div>
