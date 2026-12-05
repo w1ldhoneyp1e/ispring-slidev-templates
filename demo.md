@@ -502,11 +502,70 @@ number: '02'
 Готовые элементы можно вставлять в Markdown без импорта.
 
 ---
-layout: brand-split
+layout: brand-cols
+align: start
+class: text-sm
+---
+
+# Маркированные списки
+
+::col1::
+
+Обычный список `-` в Markdown автоматически получает фирменную оранжевую стрелку.
+
+- Пункт с фирменной оранжевой стрелкой
+- Второй пункт списка
+- Акцент на важной мысли
+
+### Стандартные маркеры (`.list-plain`)
+
+<div class="list-plain">
+
+- Классический маркер-диск без стрелок
+- Подходит для нейтральных перечислений
+
+</div>
+
+### Без маркеров (`.list-none`)
+
+<div class="list-none">
+
+- Строка без маркера и отступа слева
+- Удобно для ссылок, подписей и контактов
+
+</div>
+
+::col2::
+
+```md
+- Фирменная стрелка по умолчанию
+- Второй пункт
+
+<div class="list-plain">
+
+- Стандартные точки браузера
+- Второй пункт
+
+</div>
+
+<div class="list-none">
+
+- Без маркеров и отступа
+- Второй пункт
+
+</div>
+```
+
+<div class="text-note">Классы <code>list-plain</code> и <code>list-none</code> можно вешать на обёртку <code>&lt;div&gt;</code>, напрямую на <code>&lt;ul&gt;</code> или на весь слайд через <code>class: list-plain</code> во frontmatter.</div>
+
+---
+layout: brand-grid
 align: start
 ---
 
 # Нумерованные списки
+
+::col1::
 
 `BrandNumberedList` — шаги, порядок действий или план.
 
@@ -517,7 +576,7 @@ align: start
   <li>Запланировать итерацию</li>
 </BrandNumberedList>
 
-::right::
+::col2::
 
 ```html
 <BrandNumberedList
